@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import howIWork from '../../assets/how-i-work.png';
+---
+
+<Base
+	title="About"
+	current="about"
+	description="A designer based in Bangalore with over two decades in UX and product design."
+>
+	<div class="layout top-gap">
+		<div class="about-rail">
+			<h1 class="visually-hidden">About</h1>
+			<Image
+				class="about-portrait"
+				src={portrait}
+				alt="Supreo Mukhopadhyay, wearing glasses and a navy striped polo shirt, smiling a little, with tall grass and an old stone wall behind him."
+				widths={[176, 352, 528]}
+				sizes="(min-width: 52rem) 11rem, 9rem"
+				format="webp"
+				quality={80}
+			/>
+		</div>
+		<div>
+			<p class="about-intro">
+					I’m a designer based in Bangalore, India with over two decades in UX and product design. I’ve worked on
+					enterprise software, <span class="nowrap">AI-assisted</span> tools and consumer products, and also led design teams without losing touch
+					with the craft.
+				</p>
+				<p class="about-intro-2">
+					These days, I’m exploring how design can make everyday life a little better, revisiting old skills, and
+					building working prototypes in code.
+				</p>
+			<p class="about-note">
+				More about my professional journey on <a href={site.linkedin} rel="me noopener">LinkedIn</a>.
+			</p>
+		</div>
+	</div>
+
+	<div class="layout about-row">
+		<h2 class="rail-label">How I work</h2>
+		<div class="prose">
+			<Image
+					class="about-figure"
+					src={howIWork}
+					alt="Three square panels side by side: three white dots on black, a looping white line on dark grey, and a white sun with short rays on light grey."
+					widths={[592, 1184]}
+					sizes="(min-width: 52rem) 37rem, 100vw"
+					format="webp"
+					quality={82}
+				/>
+				<ul class="principles">
+				<li><strong>Discover.</strong> Observe, hypothesize, iterate. Stay honest about the data and the inferences drawn from it. Clarity at the start saves renegotiation later.</li>
+				<li><strong>Create.</strong> Create, evaluate, critique. Make things intuitive, so people don't need elaborate instructions.</li>
+				<li><strong>Evolve.</strong> Adapt, evolve, rejoice. Design for everyone from the start, not as an afterthought, and keep adapting as people and needs change.</li>
+			</ul>
+			
+		</div>
+	</div>
+
+	<div class="layout about-row">
+		<h2 class="rail-label">What I bring</h2>
+		<div class="prose">
+			<ul class="principles">
+				<li><strong>Product thinking.</strong> Connecting customer needs, business objectives and technology.</li>
+				<li><strong>Design leadership.</strong> Helping teams find direction, develop capabilities and deliver meaningful outcomes.</li>
+				<li><strong>Hands-on craft.</strong> Staying close to the work, experimenting and building things myself.</li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="layout about-row">
+		<h2 class="rail-label">Beyond work</h2>
+		<p class="prose">
+			Away from the screen I’m usually learning something. I’m getting to know a new camera, and
+			photography is where I look most closely at the world. Tennis and table tennis keep me practising.
+			Rock music, art films and science news keep me curious about how other people make things. I cook
+			for pleasure, travel when I can, and I’m slowly improving my cursive with a fountain pen. I like to
+			follow a thread wherever it leads, from culture to history to a good photograph. My photographs are
+			on <a href={site.instagram} rel="me noopener">Instagram</a>.
+		</p>
+	</div>
+
+	<div class="layout about-row">
+		<h2 class="rail-label">Get in touch</h2>
+		<div class="prose">
+			<p>
+				If you’d like to talk about design, AI or leading teams, or invite me to speak at an event, I’d be
+				glad to hear from you.
+			</p>
+			<p class="contact-links">
+				<a href={`mailto:${site.email}`}>Email</a>
+				<a href={site.linkedin} rel="me noopener">LinkedIn</a>
+				<a href={site.instagram} rel="me noopener">Instagram</a>
+			</p>
+		</div>
+	</div>
+</Base>

@@ -1,0 +1,260 @@
+---
+// The control bar on the Zen page: pause or play, sound, colour, and the month. Icons are
+// Google Material Symbols (Apache 2.0), decorative; every button has a text label.
+const icon = {
+	pause: 'M525-200v-560h235v560H525Zm-325 0v-560h235v560H200Zm385-60h115v-440H585v440Zm-325 0h115v-440H260v440Zm0-440v440-440Zm325 0v440-440Z',
+	play: 'M320-203v-560l440 280-440 280Zm60-280Zm0 171 269-171-269-171v342Z',
+	volumeUp: 'M560-131v-62q97-28 158.5-107.5T780-481q0-101-61-181T560-769v-62q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm420 48v-337q55 17 87.5 64T660-480q0 57-33 104t-87 64ZM420-648 307-540H180v120h127l113 109v-337Zm-94 168Z',
+	volumeOff: 'M813-56 681-188q-28 20-60.5 34.5T553-131v-62q23-7 44.5-15.5T638-231L473-397v237L273-360H113v-240h156L49-820l43-43 764 763-43 44Zm-36-232-43-43q20-34 29.5-71.92Q773-440.85 773-481q0-103.32-60-184.66T553-769v-62q124 28 202 125.5T833-481q0 51-14 100t-42 93ZM643-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T643-422ZM473-592 369-696l104-104v208Zm-60 286v-150l-84-84H173v120h126l114 114Zm-42-192Z',
+	palette: 'M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-85 32-158t87.5-127q55.5-54 130-84.5T489-880q79 0 150 26.5T763.5-780q53.5 47 85 111.5T880-527q0 108-63 170.5T650-294h-75q-18 0-31 14t-13 31q0 27 14.5 46t14.5 44q0 38-21 58.5T480-80Zm0-400Zm-198 11q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm126-170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm214 0q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm131 170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15ZM480-140q11 0 15.5-4.5T500-159q0-14-14.5-26T471-238q0-46 30-81t76-35h73q76 0 123-44.5T820-527q0-132-100-212.5T489-820q-146 0-247.5 98.5T140-480q0 141 99.5 240.5T480-140Z',
+	left: 'M561-240 320-481l241-241 43 43-198 198 198 198-43 43Z',
+	right: 'M530-481 332-679l43-43 241 241-241 241-43-43 198-198Z',
+	// a question mark in a circle (Material Symbols "help"): the setting of a month still under construction
+	help: 'M478-240q21 0 35.5-14.5T528-290q0-21-14.5-35.5T478-340q-21 0-35.5 14.5T428-290q0 21 14.5 35.5T478-240Zm-36-154h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
+	// the lanterns (drawn as lines; a placeholder of mine until Supreo sends an icon): a cap, a round paper body, a base, a flame
+	lantern: 'M400-860h160M330-800C205-670 205-340 350-190H610C755-340 755-670 630-800ZM400-130h160M480-540c-40 42-40 100 0 134 40-34 40-92 0-134Z',
+	// the telescope: Material Symbols "filter_tilt_shift" (a ring of dashes round a dot; filled shape), with the zoom written next to it
+	lens: 'M170-228q-38-45-61-99T80-440h82q6 43 22 82.5t42 73.5l-56 56ZM80-520q8-59 30-113t60-99l56 56q-26 34-42 73.5T162-520H80ZM438-82q-59-6-112.5-28.5T226-170l56-58q35 26 74 43t82 23v80ZM284-732l-58-58q47-37 101-59.5T440-878v80q-43 6-82.5 23T284-732Zm111 337q-35-35-35-85t35-85q35-35 85-35t85 35q35 35 35 85t-35 85q-35 35-85 35t-85-35ZM518-82v-80q44-6 83.5-22.5T676-228l58 58q-47 38-101.5 60T518-82Zm160-650q-35-26-75-43t-83-23v-80q59 6 113.5 28.5T734-790l-56 58Zm112 504-56-56q26-34 42-73.5t22-82.5h82q-8 59-30 113t-60 99Zm8-292q-6-43-22-82.5T734-676l56-56q38 45 61 99t29 113h-82Z',
+};
+---
+
+<div class="zen-dock">
+<div id="zen-name" class="zen-name"></div>
+<div class="zen-controls" role="group" aria-label="Zen controls">
+	<button type="button" id="zen-play" class="zen-btn" data-playing="true" aria-label="Pause the animation" title="Pause the animation">
+		<svg class="zi zi-pause" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.pause} /></svg>
+		<svg class="zi zi-play" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.play} /></svg>
+	</button>
+	<button type="button" id="zen-sound" class="zen-btn" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on" hidden>
+		<svg class="zi zi-sound-off" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.volumeOff} /></svg>
+		<svg class="zi zi-sound-on" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.volumeUp} /></svg>
+	</button>
+	<button type="button" id="zen-colour" class="zen-btn" aria-pressed="false" aria-label="Turn colour on" title="Turn colour on">
+		<svg class="zi" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.palette} /></svg>
+	</button>
+	<button type="button" id="zen-setting" class="zen-btn" data-state="none" aria-label="Setting" title="Setting" hidden>
+		<svg class="zi zi-t" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.lens} /></svg>
+		{/* the saucer: Supreo's own SVG, the shapes as he drew them; only the line weight is changed (0.85 to 1.25) to match the other buttons */}
+		<svg class="zi zi-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M12 5.1V2.6" />
+				<circle cx="12" cy="1.65" r=".65" />
+				<path d="M8.05 9.65C8.05 7.35 9.82 5.55 12 5.55s3.95 1.8 3.95 4.1" />
+				<path d="M8.05 9.65 Q12 11.05 15.95 9.65" />
+				<path d="M8.05 9.65C5.6 10.2 2.2 11.8 1.45 13.05c-.35.55.05 1.05.65 1.45 2.1 1.55 5.8 2.4 9.9 2.4s7.8-.85 9.9-2.4c.6-.4 1-.9.65-1.45-.75-1.25-4.15-2.85-6.6-3.4" />
+				<path d="M4.15 15.9 C5.8 18.15 8.6 19.55 12 19.55 S18.2 18.15 19.85 15.9" />
+			</g>
+			<g fill="currentColor">
+				<circle cx="5.1" cy="12.15" r=".43" />
+				<circle cx="8.1" cy="13.15" r=".43" />
+				<circle cx="12" cy="13.5" r=".43" />
+				<circle cx="15.9" cy="13.15" r=".43" />
+				<circle cx="18.9" cy="12.15" r=".43" />
+			</g>
+		</svg>
+		<svg class="zi zi-line zi-l" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.lantern} /></svg>
+		<svg class="zi zi-q" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.help} /></svg>
+		<span class="zen-badge" aria-hidden="true"></span>
+	</button>
+	<span class="zen-sep" aria-hidden="true"></span>
+	<button type="button" id="zen-prev" class="zen-btn" aria-label="Previous month" title="Previous month">
+		<svg class="zi" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.left} /></svg>
+	</button>
+	<span id="zen-month" class="zen-month"></span>
+	<button type="button" id="zen-next" class="zen-btn" aria-label="Next month" title="Next month">
+		<svg class="zi" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d={icon.right} /></svg>
+	</button>
+</div>
+</div>
+
+<style is:global>
+	.zen-controls {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-3);
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.55);
+	}
+	.zen-btn {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.zen-btn[hidden],
+	.zen-name[hidden] {
+		display: none;
+	}
+	/* the first and last month on offer: dimmed, and it does nothing */
+	.zen-btn[aria-disabled='true'],
+	.zen-btn:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+	.zen-btn[aria-disabled='true']:hover,
+	.zen-btn:disabled:hover {
+		color: var(--muted);
+	}
+	.zen-btn:hover,
+	.zen-btn[aria-pressed='true'] {
+		color: var(--text);
+	}
+	.zen-btn[aria-pressed='true'] {
+		background: rgb(255 255 255 / 0.12);
+	}
+	.zen-btn:focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: 3px;
+	}
+	.zi {
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: currentColor;
+	}
+	.zen-btn[data-playing='true'] .zi-play,
+	.zen-btn[data-playing='false'] .zi-pause,
+	#zen-sound[aria-pressed='true'] .zi-sound-off,
+	#zen-sound[aria-pressed='false'] .zi-sound-on {
+		display: none;
+	}
+		#zen-setting[hidden] {
+			display: none;
+		}
+		#zen-setting {
+			position: relative;
+		}
+		/* which icons belong to which setting */
+		#zen-setting:not([data-setting='unknown']) .zi-q,
+		#zen-setting[data-setting='unknown'] .zi-s,
+		#zen-setting[data-setting='unknown'] .zi-l,
+		#zen-setting[data-setting='unknown'] .zi-t,
+		#zen-setting:not([data-setting='saucers']) .zi-s,
+		#zen-setting:not([data-setting='lanterns']) .zi-l,
+		#zen-setting:not([data-setting='telescope']) .zi-t,
+		#zen-setting:not([data-setting='telescope']) .zen-badge,
+		#zen-setting[data-state='none'] .zen-badge {
+			display: none;
+		}
+		/* the zoom written small at the lower right of the lens icon */
+		.zen-badge {
+			position: absolute;
+			right: 0.1rem;
+			bottom: 0.15rem;
+			font-size: 0.6875rem;
+			line-height: 1;
+			font-weight: 600;
+			color: var(--text);
+		}
+		/* the same round fill as the other buttons have when they are on */
+		#zen-setting:not([data-state='none']) {
+			color: var(--text);
+			background: rgb(255 255 255 / 0.12);
+		}
+		.zi-line {
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 56;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.zen-sep {
+			width: 1px;
+		height: 1.5rem;
+		margin-inline: var(--space-2);
+		background: var(--line);
+	}
+	.zen-month {
+		min-width: 6.5rem;
+		text-align: center;
+		font-size: 0.9375rem;
+		color: var(--text);
+	}
+	.zen-dock {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-3);
+		max-width: 100%;
+	}
+	/* The theme's name: a soft, translucent pill with a blurred edge, above the controls. */
+	.zen-name {
+		position: relative;
+		isolation: isolate;
+		padding: var(--space-1) var(--space-6);
+		color: #fff;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	/* The pill itself is a blurred layer behind the text, so its edge dissolves into the picture while the text stays sharp. */
+	.zen-name::before {
+		content: '';
+		position: absolute;
+		inset: -3px -10px;
+		z-index: -1;
+		border-radius: 999px;
+		background: rgb(34 34 38 / 0.82);
+		filter: blur(4px);
+	}
+	/* and a wider outer glow around it, so the pill and its text feel like one object (blur cut from 6 px to 1.5 px, the wash made firmer, 20 Nov 2026) */
+	.zen-name::after {
+		content: '';
+		position: absolute;
+		inset: -7px -20px;
+		z-index: -2;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.16);
+		filter: blur(16px);
+	}
+	.zen-name a,
+	.zen-name-btn {
+		background: none;
+		border: 0;
+		padding: 0;
+		font: inherit;
+		cursor: pointer;
+		-webkit-user-drag: none;
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	.zen-name a:hover,
+	.zen-name-btn:hover {
+		text-decoration-thickness: 2px;
+		color: var(--link);
+	}
+	.zen-name a:focus-visible,
+	.zen-name-btn:focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: 3px;
+	}
+	/* On a phone the controls sit on two rows: the buttons, then the month picker. The divider becomes the line break. */
+	@media (max-width: 30rem) {
+		.zen-controls {
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0 var(--space-1);
+			padding: var(--space-1) var(--space-3);
+			border-radius: 1.75rem;
+			max-width: 100%;
+		}
+		.zen-sep {
+			flex-basis: 100%;
+			width: 100%;
+			height: 0;
+			margin: 0;
+			background: none;
+		}
+		.zen-month {
+			min-width: 6.5rem;
+		}
+	}
+</style>

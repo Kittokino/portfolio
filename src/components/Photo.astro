@@ -1,0 +1,366 @@
+---
+// A small framed photo that opens larger in a modal. The modal is the browser's
+// own <dialog>, so it traps focus, closes with Escape and returns focus to the
+// thumbnail. The large version loads only when it is opened. Under the large
+// photo sits its title, and, when the post has several photos in a row, the
+// position ("2 of 3") with previous and next buttons (arrow keys work too).
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	image: ImageMetadata;
+	alt: string;
+	// Short title shown on hover and under the enlarged photo. Hover falls back to the alt text.
+	title?: string;
+	// Where the 3:2 thumbnail is anchored, as "x% y%" of the full picture. Default: the centre.
+	focus?: string;
+	// Square thumbnail (for pictures that are squares themselves).
+	square?: boolean;
+	// How large the enlarged photo opens, from 0.2 to 1. Default 1.
+	zoom?: number;
+}
+
+const { image, alt, title, focus = '50% 50%', square = false, zoom = 1 } = Astro.props;
+const thumb = await getImage({ src: image, width: 640, format: 'webp' });
+// Never ask for more width than the picture has (that only blurs it). Flat graphics (png) stay lossless so their edges stay sharp.
+const full = await getImage({ src: image, width: Math.min(1800, image.width), format: image.format === 'png' ? 'png' : 'webp' });
+---
+
+<div class:list={['photo', { 'photo-square': square }]} style={`--photo-zoom:${zoom}`} data-photo>
+	<button type="button" class="photo-thumb" style={`--focus:${focus}`} aria-haspopup="dialog" aria-label={`View larger photo: ${alt}`} title={title ?? alt}>
+		<img src={thumb.src} width={thumb.attributes.width} height={thumb.attributes.height} alt="" decoding="async" />
+	</button>
+	<dialog class="photo-dialog" aria-label={alt}>
+		<form method="dialog">
+			<button class="photo-close" aria-label="Close photo">
+				<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+					<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+				</svg>
+			</button>
+		</form>
+		<div class="photo-stage">
+			<img src={full.src} width={full.attributes.width} height={full.attributes.height} alt={alt} loading="lazy" decoding="async" />
+			<button type="button" class="photo-nav photo-prev" aria-label="Previous photo" hidden>
+				<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+					<path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z" />
+				</svg>
+			</button>
+			<button type="button" class="photo-nav photo-next" aria-label="Next photo" hidden>
+				<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+					<path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" />
+				</svg>
+			</button>
+		</div>
+		<div class="photo-bar" hidden={!title}>
+			<p class="photo-caption">
+				<span class="photo-count"></span>{title && <span class="photo-title">{title}</span>}
+			</p>
+		</div>
+	</dialog>
+</div>
+
+<script>
+	type Item = {
+		root: HTMLElement;
+		thumb: HTMLButtonElement;
+		dialog: HTMLDialogElement;
+		large: HTMLImageElement | null;
+		prev: HTMLButtonElement;
+		next: HTMLButtonElement;
+		close: HTMLButtonElement;
+		bar: HTMLElement;
+		count: HTMLElement;
+	};
+
+	const items = new Map<HTMLElement, Item>();
+	document.querySelectorAll<HTMLElement>('[data-photo]').forEach((root) => {
+		const thumb = root.querySelector<HTMLButtonElement>('.photo-thumb');
+		const dialog = root.querySelector<HTMLDialogElement>('dialog');
+		if (!thumb || !dialog) return;
+		items.set(root, {
+			root,
+			thumb,
+			dialog,
+			large: dialog.querySelector<HTMLImageElement>('.photo-stage > img'),
+			prev: dialog.querySelector<HTMLButtonElement>('.photo-prev')!,
+			next: dialog.querySelector<HTMLButtonElement>('.photo-next')!,
+			close: dialog.querySelector<HTMLButtonElement>('.photo-close')!,
+			bar: dialog.querySelector<HTMLElement>('.photo-bar')!,
+			count: dialog.querySelector<HTMLElement>('.photo-count')!,
+		});
+	});
+
+	// Photos in one row (a ".photos" group) can be stepped through; a lone photo cannot.
+	const groupOf = (it: Item): Item[] => {
+		const parent = it.root.parentElement;
+		if (!parent || !parent.classList.contains('photos')) return [it];
+		return Array.from(parent.querySelectorAll<HTMLElement>(':scope > [data-photo]'))
+			.map((r) => items.get(r))
+			.filter((x): x is Item => Boolean(x));
+	};
+
+	items.forEach((it) => {
+		const group = groupOf(it);
+		const index = group.indexOf(it);
+		const many = group.length > 1;
+		const altText = it.large?.alt ?? '';
+
+		if (many) {
+			it.bar.hidden = false;
+			const hasTitle = Boolean(it.dialog.querySelector('.photo-title'));
+			it.count.textContent = `Photo ${index + 1} of ${group.length}${hasTitle ? ': ' : ''}`;
+			it.dialog.setAttribute('aria-label', `${altText} Photo ${index + 1} of ${group.length}.`);
+			it.prev.hidden = false;
+			it.next.hidden = false;
+			it.prev.disabled = index === 0;
+			it.next.disabled = index === group.length - 1;
+		}
+
+		const preload = (x?: Item) => {
+			if (x?.large) x.large.loading = 'eager';
+		};
+		const openIt = () => {
+			it.dialog.showModal();
+			// Have the neighbours ready, so stepping is instant.
+			preload(group[index - 1]);
+			preload(group[index + 1]);
+		};
+
+		// Start fetching the large version as soon as someone points at or
+		// focuses the thumbnail, so it is ready when they click.
+		it.thumb.addEventListener('click', openIt);
+		it.thumb.addEventListener('pointerenter', () => preload(it), { once: true });
+		it.thumb.addEventListener('focus', () => preload(it), { once: true });
+
+		// A click on the dark area around the photo closes it.
+		it.dialog.addEventListener('click', (e) => {
+			if (e.target === it.dialog) it.dialog.close();
+		});
+
+		// When a dialog closes for good, focus goes back to its own thumbnail.
+		// (When it closes only to show a neighbour, focus is set on the neighbour.)
+		it.dialog.addEventListener('close', () => {
+			if (it.dialog.dataset.stepping) {
+				delete it.dialog.dataset.stepping;
+				return;
+			}
+			it.thumb.focus();
+		});
+
+		const step = (dir: -1 | 1) => {
+			const target = group[index + dir];
+			if (!target) return;
+			it.dialog.dataset.stepping = '1';
+			it.dialog.close();
+			target.dialog.showModal();
+			const targetIndex = group.indexOf(target);
+			preload(group[targetIndex + dir]);
+			// Keep keyboard focus on the same kind of control, or on Close at the end.
+			const wanted = dir === 1 ? target.next : target.prev;
+			(wanted.disabled || wanted.hidden ? target.close : wanted).focus();
+		};
+
+		if (many) {
+			it.prev.addEventListener('click', () => step(-1));
+			it.next.addEventListener('click', () => step(1));
+			it.dialog.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowLeft') step(-1);
+				if (e.key === 'ArrowRight') step(1);
+			});
+		}
+	});
+</script>
+
+<style is:global>
+	.photo {
+		margin-top: var(--space-4);
+	}
+	.photo-thumb {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+	.photo-thumb img {
+		display: block;
+		width: 12rem;
+		height: auto;
+		max-width: 100%;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		object-position: var(--focus, 50% 50%);
+		border: 0.5rem solid #fff;
+		box-shadow: 0 0 0 1px var(--line);
+	}
+
+	/* Square thumbnails: as tall as the usual 3:2 ones (12rem wide, 8rem tall). */
+	.photo-square .photo-thumb img {
+		width: 8rem;
+		aspect-ratio: 1 / 1;
+	}
+	/* A smaller enlarged view for low-resolution pictures (--photo-zoom, set per post). */
+	.photo .photo-stage > img,
+	.photos .photo .photo-stage > img {
+		max-width: calc(min(94vw, 1400px) * var(--photo-zoom, 1));
+		max-height: calc((96vh - 4rem) * var(--photo-zoom, 1));
+	}
+	.photo .photo-dialog:has(.photo-bar:not([hidden])) .photo-stage > img {
+		max-height: calc((96vh - 7rem) * var(--photo-zoom, 1));
+	}
+	.photo-dialog {
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		width: fit-content;
+		max-width: 94vw;
+		max-height: 96vh;
+		padding: 3.5rem 0 0;
+		border: 0;
+		background: transparent;
+		overflow: visible;
+		color: #e1e4de;
+	}
+	.photo-dialog::backdrop {
+		background: rgb(10 14 15 / 0.85);
+	}
+	.photo-stage {
+		position: relative;
+		width: fit-content;
+		--photo-border: 0.75rem;
+	}
+	.photo-stage > img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: min(94vw, 1400px);
+		max-height: calc(96vh - 4rem);
+		border: var(--photo-border) solid #fff;
+	}
+	/* Room for the title and controls under the photo. */
+	.photo-dialog:has(.photo-bar:not([hidden])) .photo-stage > img {
+		max-height: calc(96vh - 7rem);
+	}
+	.photo-dialog form {
+		margin: 0;
+	}
+	.photo-close,
+	.photo-nav {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	/* Close is fixed to the window. The chevrons sit inside the photo, 10px in from
+	   its white border, so they never straddle the border or the dark backdrop. */
+	.photo-close {
+		position: fixed;
+		top: 0.75rem;
+		right: 0.75rem;
+		background: #f2f4f0;
+		color: #1a2021;
+	}
+	.photo-nav {
+		position: fixed;
+		top: 50%;
+		transform: translateY(-50%);
+		background: rgb(10 14 15 / 0.55);
+		color: #fff;
+	}
+	.photo-nav:hover:not(:disabled) {
+		background: rgb(10 14 15 / 0.8);
+	}
+	/* From 40rem up the chevrons sit on the dark backdrop, 10px clear of the widest
+	   photo's white border, and the photo is kept a little narrower so it never
+	   reaches them. On phones they sit inside the photo, 10px in from its border. */
+	.photo-prev {
+		left: calc(3vw + var(--photo-border) + 10px);
+	}
+	.photo-next {
+		right: calc(3vw + var(--photo-border) + 10px);
+	}
+	@media (min-width: 40rem) {
+		.photo-prev {
+			left: max(0.75rem, calc(50vw - 754px));
+		}
+		.photo-next {
+			right: max(0.75rem, calc(50vw - 754px));
+		}
+		.photos .photo-stage > img {
+			max-width: min(calc(100vw - 132px), 1400px);
+		}
+	}
+	.photo-close svg,
+	.photo-nav svg {
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: currentColor;
+	}
+	.photo-close:focus-visible,
+	.photo-nav:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 3px;
+	}
+	.photo-nav[hidden] {
+		display: none;
+	}
+	/* At the first or last photo the arrow dims but the dark circle stays, so the
+	   control is still seen over any picture (a dimmed circle vanished on dark foliage). */
+	.photo-nav:disabled {
+		color: rgb(255 255 255 / 0.4);
+		cursor: default;
+	}
+	/* One line under the photo: "Photo 2 of 3: The gazebo at the Western Viewpoint". */
+	.photo-bar {
+		margin-top: var(--space-3);
+		min-height: 1.5rem;
+	}
+	.photo-bar[hidden] {
+		display: none;
+	}
+	.photo-caption {
+		margin: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		text-align: center;
+		font-size: 1rem;
+	}
+	/* On narrow screens there is not room for one line, so the caption may use two,
+	   and the space for two is always reserved so nothing moves between photos. */
+	@media (max-width: 40rem) {
+		.photo-bar {
+			min-height: 2.9rem;
+		}
+		.photo-caption {
+			white-space: normal;
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
+		.photo-dialog:has(.photo-bar:not([hidden])) .photo-stage > img {
+			max-height: calc(96vh - 8.5rem);
+		}
+	}
+	.photo-count {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		color: #a1a49c;
+		margin-right: 0.35em;
+	}
+	.photo-title {
+		font-weight: 500;
+	}
+	body:has(dialog[open]) {
+		overflow: hidden;
+	}
+</style>
+
+
+
+

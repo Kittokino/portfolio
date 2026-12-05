@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import NowPost from '../../components/NowPost.astro';
+import Reveal from '../../components/Reveal.astro';
+import VideoPlayers from '../../components/VideoPlayers.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('now', (p) => !import.meta.env.PROD || !p.data.hidden)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+
+<Base title="What I’m up to" current="now" description="Short updates on what I am working on, learning and thinking about.">
+	<div class="layout top-gap">
+		<h1 class="rail-label">What I’m up to</h1>
+		<div>
+			{years.map((year) => (
+				<>
+					<h2 class="year">{year}</h2>
+					<ol class="post-list">
+						{posts
+							.filter((p) => p.data.date.getUTCFullYear() === year)
+							.map((post) => <li><NowPost post={post} /></li>)}
+					</ol>
+				</>
+			))}
+		</div>
+	</div>
+	<Reveal />
+	<VideoPlayers />
+</Base>

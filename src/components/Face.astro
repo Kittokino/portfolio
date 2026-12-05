@@ -1,0 +1,196 @@
+---
+// The line drawing next to the name. Clicking it plays one of ten short,
+// silent reactions at random. Everything is drawn in code (no extra images),
+// and each reaction is a name in the list below that matches a block of CSS.
+import face from '../assets/face.png';
+---
+
+<button type="button" class="face" data-face aria-label="Make a face">
+	<span class="avatar" aria-hidden="true" style={`--face: url('${face.src}')`}></span>
+	<svg class="fx" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+		<!-- patches that hide the resting eyes -->
+		<circle class="patch pl" cx="208" cy="241" r="21"></circle>
+		<circle class="patch pr" cx="309" cy="241" r="21"></circle>
+		<!-- eye shapes -->
+		<path class="line e-relax-l" d="M190 244 Q208 258 226 244"></path>
+		<path class="line e-relax-r" d="M291 244 Q309 258 327 244"></path>
+		<path class="line e-happy-l" d="M190 250 Q208 230 226 250"></path>
+		<path class="line e-happy-r" d="M291 250 Q309 230 327 250"></path>
+		<circle class="ink e-big-l" cx="208" cy="241" r="17"></circle>
+		<circle class="ink e-big-r" cx="309" cy="241" r="17"></circle>
+		<path class="line e-x-l" d="M195 228 L221 254 M221 228 L195 254"></path>
+		<path class="line e-x-r" d="M296 228 L322 254 M322 228 L296 254"></path>
+		<path class="line e-gt" d="M193 226 L223 241 L193 256"></path>
+		<path class="line e-lt" d="M325 226 L295 241 L325 256"></path>
+		<circle class="ink e-dot-l" cx="208" cy="241" r="13"></circle>
+		<circle class="ink e-dot-r" cx="309" cy="241" r="13"></circle>
+		<!-- mouth shapes -->
+		<ellipse class="patch m-yawn" cx="260" cy="358" rx="30" ry="36"></ellipse>
+		<ellipse class="muted m-yawn-t" cx="260" cy="382" rx="20" ry="9"></ellipse>
+		<path class="patch m-laugh" d="M216 338 Q260 346 304 338 Q300 394 260 394 Q220 394 216 338 Z"></path>
+		<ellipse class="muted m-laugh-t" cx="260" cy="384" rx="16" ry="8"></ellipse>
+		<ellipse class="patch m-o" cx="260" cy="358" rx="14" ry="18"></ellipse>
+		<ellipse class="muted m-tongue" cx="262" cy="376" rx="19" ry="24"></ellipse>
+		<path class="bgline m-tongue-l" d="M262 360 L262 388"></path>
+		<ellipse class="ink m-cover" cx="260" cy="358" rx="46" ry="26"></ellipse>
+		<path class="bgline m-grimace" d="M224 360 l12 -9 l12 9 l12 -9 l12 9 l12 -9 l8 6"></path>
+	</svg>
+</button>
+
+<script>
+	import { track } from '../lib/track';
+	const reactions = ['wink', 'yawn', 'laugh', 'surprise', 'dizzy', 'ouch', 'tongue', 'nod', 'no', 'look'];
+	const button = document.querySelector<HTMLButtonElement>('[data-face]');
+	let last = '';
+	let timer: number | undefined;
+
+	button?.addEventListener('click', () => {
+		let next = last;
+		while (next === last) next = reactions[Math.floor(Math.random() * reactions.length)];
+		last = next;
+		track('face-click');
+		window.clearTimeout(timer);
+		button.removeAttribute('data-react');
+		void button.offsetWidth;
+		button.setAttribute('data-react', next);
+		timer = window.setTimeout(() => button.removeAttribute('data-react'), 1600);
+	});
+</script>
+
+<style is:global>
+	.face {
+		position: relative;
+		display: inline-block;
+		flex: none;
+		--pad: 0.45rem;
+		width: 3.25rem;
+		height: 3.25rem;
+		padding: var(--pad);
+		border: 0;
+		border-radius: 50%;
+		background: var(--face-bg);
+		color: var(--face-ink);
+		cursor: pointer;
+	}
+	.face .avatar {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.face .fx {
+		position: absolute;
+		inset: var(--pad);
+		width: calc(100% - 2 * var(--pad));
+		height: calc(100% - 2 * var(--pad));
+		overflow: visible;
+		pointer-events: none;
+	}
+	.fx > * {
+		visibility: hidden;
+	}
+	.fx .patch {
+		fill: var(--face-surface);
+	}
+	.fx .ink {
+		fill: currentColor;
+	}
+	.fx .muted {
+		fill: var(--muted);
+	}
+	.fx .line,
+	.fx .bgline {
+		fill: none;
+		stroke-width: 9;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.fx .line {
+		stroke: currentColor;
+	}
+	.fx .bgline {
+		stroke: var(--face-surface);
+	}
+
+	/* Which parts show for each reaction (works without motion too) */
+	[data-react='wink'] :is(.pr, .e-happy-r),
+	[data-react='yawn'] :is(.pl, .pr, .e-relax-l, .e-relax-r, .m-yawn, .m-yawn-t),
+	[data-react='laugh'] :is(.pl, .pr, .e-happy-l, .e-happy-r, .m-laugh, .m-laugh-t),
+	[data-react='surprise'] :is(.pl, .pr, .e-big-l, .e-big-r, .m-o),
+	[data-react='dizzy'] :is(.pl, .pr, .e-x-l, .e-x-r),
+	[data-react='ouch'] :is(.pl, .pr, .e-gt, .e-lt, .m-cover, .m-grimace),
+	[data-react='tongue'] :is(.m-tongue, .m-tongue-l),
+	[data-react='nod'] :is(.pl, .pr, .e-relax-l, .e-relax-r),
+	[data-react='look'] :is(.pl, .pr, .e-dot-l, .e-dot-r) {
+		visibility: visible;
+	}
+
+	/* Movement, only for visitors who have not asked for reduced motion */
+	@media (prefers-reduced-motion: no-preference) {
+		/* Two animations run together: the reaction (transform) and the grow
+		   and shrink (the separate scale property). The reaction starts once
+		   the face has grown. */
+		.face[data-react] {
+			z-index: 2;
+			animation-duration: 1.2s, 1.5s;
+			animation-delay: 0.15s, 0s;
+			animation-timing-function: ease-in-out, ease-out;
+		}
+		.face[data-react='wink'] { animation-name: k-wink, k-grow; }
+		.face[data-react='yawn'] { animation-name: k-yawn, k-grow; }
+		.face[data-react='laugh'] { animation-name: k-laugh, k-grow; }
+		.face[data-react='surprise'] { animation-name: k-surprise, k-grow; }
+		.face[data-react='dizzy'] { animation-name: k-dizzy, k-grow; }
+		.face[data-react='ouch'] { animation-name: k-ouch, k-grow; }
+		.face[data-react='tongue'] { animation-name: k-tongue, k-grow; }
+		.face[data-react='nod'] { animation-name: k-nod, k-grow; }
+		.face[data-react='no'] { animation-name: k-no, k-grow; }
+		.face[data-react='look'] { animation-name: k-grow; animation-duration: 1.5s; animation-delay: 0s; }
+		[data-react='look'] :is(.e-dot-l, .e-dot-r) { animation: k-look 1.2s ease-in-out 0.15s; }
+
+		@keyframes k-grow {
+			0% { scale: 1; }
+			10%, 88% { scale: 1.7; }
+			100% { scale: 1; }
+		}
+
+		@keyframes k-wink { 30%, 70% { transform: rotate(-7deg); } }
+		@keyframes k-yawn { 35%, 70% { transform: translateY(-2px) rotate(-5deg) scale(1.06); } }
+		@keyframes k-laugh {
+			10% { transform: translateY(-3px) rotate(-6deg); }
+			20% { transform: rotate(5deg); }
+			30% { transform: translateY(-3px) rotate(-5deg); }
+			40% { transform: rotate(4deg); }
+			50% { transform: translateY(-3px) rotate(-4deg); }
+			60% { transform: rotate(3deg); }
+			75% { transform: translateY(-2px) rotate(-2deg); }
+		}
+		@keyframes k-surprise { 25% { transform: scale(1.22); } 60% { transform: scale(1.14); } }
+		@keyframes k-dizzy { to { transform: rotate(720deg); } }
+		@keyframes k-ouch {
+			12% { transform: translateX(-12px) rotate(-18deg); }
+			35% { transform: translateX(-8px) rotate(-12deg); }
+		}
+		@keyframes k-tongue {
+			20% { transform: rotate(-6deg); }
+			40% { transform: rotate(5deg); }
+			60% { transform: rotate(-4deg); }
+			80% { transform: rotate(3deg); }
+		}
+		@keyframes k-nod {
+			20% { transform: translateY(5px); }
+			40% { transform: translateY(0); }
+			60% { transform: translateY(5px); }
+			80% { transform: translateY(0); }
+		}
+		@keyframes k-no {
+			15% { transform: rotate(-14deg); }
+			35% { transform: rotate(12deg); }
+			55% { transform: rotate(-10deg); }
+			75% { transform: rotate(6deg); }
+		}
+		@keyframes k-look {
+			25% { transform: translate(-14px, -2px); }
+			60% { transform: translate(14px, -2px); }
+		}
+	}
+</style>

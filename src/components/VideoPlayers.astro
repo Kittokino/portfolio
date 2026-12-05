@@ -1,0 +1,75 @@
+---
+// Videos load only when the reader asks. Until then the page holds a button
+// and a plain link, and nothing is requested from YouTube. Used by essays and
+// updates. A video with a thumbnail (data-thumb) shows the picture with a play
+// button, and a caption underneath; one without shows the grey placeholder.
+---
+
+<script>
+	document.querySelectorAll<HTMLElement>('.video[data-youtube]').forEach((el) => {
+		const id = el.dataset.youtube;
+		const title = el.dataset.title ?? 'Video';
+		if (!id) return;
+
+		const withThumb = el.hasAttribute('data-thumb');
+		// Updates mark the picture with a class; essays use a plain Markdown image.
+		const thumb = el.querySelector<HTMLImageElement>('img');
+		const fallback = el.querySelector<HTMLAnchorElement>('a');
+		const stage = document.createElement('div');
+		stage.className = withThumb && thumb ? 'video-stage has-thumb' : 'video-stage';
+
+		const start = document.createElement('button');
+		start.type = 'button';
+		start.className = 'video-start';
+		start.setAttribute('aria-label', `Play video: ${title}`);
+		const play = document.createElement('span');
+		play.className = 'video-play';
+		play.setAttribute('aria-hidden', 'true');
+		play.innerHTML =
+			'<svg viewBox="0 -960 960 960" focusable="false"><path d="M320-203v-560l440 280-440 280Zm60-280Zm0 171 269-171-269-171v342Z"/></svg>';
+		const hintText = 'Playing this video loads YouTube, which may set cookies.';
+
+		if (withThumb && thumb) {
+			start.append(play);
+		} else {
+			const label = document.createElement('span');
+			label.className = 'video-start-title';
+			label.textContent = title;
+			const hint = document.createElement('span');
+			hint.className = 'video-start-hint';
+			hint.textContent = hintText;
+			start.append(play, label, hint);
+		}
+
+		start.addEventListener('click', () => {
+			const frame = document.createElement('iframe');
+			frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+			frame.title = title;
+			frame.allow =
+				'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+			frame.allowFullscreen = true;
+			frame.referrerPolicy = 'strict-origin-when-cross-origin';
+			stage.classList.add('is-playing');
+			stage.replaceChildren(frame);
+			frame.focus();
+		});
+
+		if (withThumb && thumb) stage.append(thumb);
+		stage.append(start);
+
+		if (withThumb && thumb) {
+			// The picture fills the player; the explanation sits under it.
+			const caption = document.createElement('p');
+			caption.className = 'video-caption';
+			caption.append(`${hintText} `);
+			if (fallback) caption.append(fallback);
+			el.replaceChildren(stage, caption);
+		} else {
+			if (fallback) {
+				fallback.classList.add('video-ext');
+				stage.append(fallback);
+			}
+			el.replaceChildren(stage);
+		}
+	});
+</script>

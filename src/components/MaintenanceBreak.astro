@@ -1,0 +1,47 @@
+---
+// Shown instead of a section's content when that section is switched to "maintenance"
+// in src/lib/site.ts. A panel under the header, about 80% of the screen high, so the
+// menu above stays usable. The page's own content is not rendered, so nothing behind the
+// panel can be reached by keyboard or screen reader. It takes the page colours, so it follows the light and dark themes.
+interface Props {
+	href: string;
+	label: string;
+}
+const { href, label } = Astro.props;
+import SleepingFace from './SleepingFace.astro';
+---
+
+<section class="break" aria-labelledby="break-title">
+	<SleepingFace />
+	<h1 id="break-title">This page is taking a short break. It will be back soon.</h1>
+	<p><a href={href}>{label}</a></p>
+</section>
+
+<style is:global>
+	.break {
+		--face-surface: var(--bg); /* the mouth hole shows the page colour */
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-4);
+		min-height: 80vh;
+		min-height: 80dvh;
+		padding: var(--space-8) var(--space-4);
+		color: var(--text);
+		text-align: center;
+	}
+	.break .sleeping-face {
+		color: inherit;
+	}
+	.break h1 {
+		max-width: 22ch;
+		margin: 0;
+		font-size: clamp(1.25rem, 3vw, 1.75rem);
+		line-height: 1.25;
+		color: inherit;
+	}
+	.break p {
+		margin: 0;
+	}
+</style>

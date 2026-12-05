@@ -1,0 +1,1507 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource/atkinson-hyperlegible-mono/400.css';
+
+/* Colour tokens. Dark is the default. The system light setting switches to light
+   unless the visitor has chosen a theme with the toggle (data-theme). */
+:root {
+	color-scheme: dark;
+	--bg: #1a2021;
+	--surface: #242a2c;
+	--text: #e1e4de;
+	--muted: #a1a49c;
+	--line: #3e4246;
+	--link: #7ba1ab;
+	--accent: #e0ae3a;
+	--on-accent: #1a2021;
+	/* The face drawing is always dark ink on a light face. On dark pages it sits
+	   on a light circle; on light pages the circle is invisible. */
+	--face-bg: #f2f4f0;
+	--face-surface: #f2f4f0;
+	--face-ink: #1a2021;
+}
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme='dark']) {
+		color-scheme: light;
+		--bg: #f2f4f0;
+		--surface: #e6e9e3;
+		--text: #1a2021;
+		--muted: #5e6362;
+		--line: #c0c4be;
+		--link: #3f6b76;
+		--accent: #e0ae3a;
+		--on-accent: #1a2021;
+		--face-bg: transparent;
+	}
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg: #f2f4f0;
+	--surface: #e6e9e3;
+	--text: #1a2021;
+	--muted: #5e6362;
+	--line: #c0c4be;
+	--link: #3f6b76;
+	--accent: #e0ae3a;
+	--on-accent: #1a2021;
+	--face-bg: transparent;
+}
+
+/* Type and space tokens */
+:root {
+	--font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+	--font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--space-24: 6rem;
+	--page: 68rem;
+	--rail: 11rem;
+	--measure: 37rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	/* Reserve room for the scroll bar so pages do not shift sideways when it appears. */
+	scrollbar-gutter: stable;
+	background: var(--bg);
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+main {
+	flex: 1;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+/* LINK ROLES (also written in design-rules.md). Every link is one of four:
+   A. Inline: links inside sentences. Teal, underlined; thicker underline on hover.
+   B. Navigation groups (header tabs, contents list, footer, left-column links):
+      grey, no underline; dark text and a teal underline on hover. The current
+      page in the header keeps an amber underline.
+   C. Block links (Work titles, flyout items): dark text, no underline; teal
+      underline on hover.
+   D. Controls (pill, play button, icons): a shape or icon that turns teal or dark
+      on hover; see the component rules below.
+   One hover colour (teal), one focus ring. Amber is only for the current page. */
+a {
+	color: var(--link);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+.skip {
+	position: absolute;
+	left: var(--space-4);
+	top: -4rem;
+	background: var(--text);
+	color: var(--bg);
+	padding: var(--space-2) var(--space-4);
+	z-index: 10;
+}
+.skip:focus {
+	top: var(--space-2);
+}
+
+.wrap {
+	max-width: var(--page);
+	margin-inline: auto;
+	padding-inline: var(--space-6);
+}
+
+/* Sticky header (switch: stickyHeader in lib/site.ts; script at the end of Base.astro). To remove: delete this block, the
+   script and the body class in Base.astro, and the switch. The header slides away on scroll down and returns on scroll up. */
+body.sticky-header .site-header {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: var(--bg);
+	transition: transform 0.25s ease;
+}
+body.sticky-header.header-raised .site-header {
+	box-shadow: 0 1px 0 var(--line);
+}
+body.sticky-header.header-hidden .site-header {
+	transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+	body.sticky-header .site-header {
+		transition: none;
+	}
+}
+
+/* Header */
+.site-header {
+	padding-block: var(--space-6);
+}
+.site-header .wrap {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2) var(--space-8);
+}
+.brand {
+	color: var(--text);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.identity {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.brand-text {
+	display: grid;
+	line-height: 1.25;
+}
+.brand-name {
+	font-size: 1.3125rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.brand-tag {
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.icon-button {
+	width: 2.75rem;
+	margin-left: -0.75rem;
+	justify-content: center;
+}
+.icon {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: currentColor;
+}
+.icon-button[data-next='light'] .icon-to-dark,
+.icon-button[data-next='dark'] .icon-to-light {
+	display: none;
+}
+.site-nav {
+	margin-left: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1) var(--space-6);
+	font-size: 0.9375rem;
+}
+.site-nav a,
+.site-nav summary,
+.site-nav button {
+	color: var(--muted);
+	text-decoration: none;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: var(--space-2) 0;
+	font: inherit;
+	list-style: none;
+	min-height: 2.75rem;
+	display: inline-flex;
+	align-items: center;
+}
+/* The theme button and the Work chevron are switched on by script. Until then they keep their space (just invisible),
+   so the menu does not shift sideways when the script runs. */
+.site-nav button[hidden] {
+	display: inline-flex;
+	visibility: hidden;
+}
+.site-nav a:hover {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.35em;
+}
+.site-nav button:hover {
+	color: var(--text);
+}
+@media (max-width: 30rem) {
+	.site-nav {
+		gap: var(--space-1) var(--space-3);
+	}
+}
+.site-nav [aria-current='page'],
+.site-nav a[aria-current='page']:hover {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.35em;
+}
+.site-nav .menu {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+/* The chevron and the theme icon each sit in a larger tap area. Negative
+   margins trim the invisible padding so the visible gaps in the menu are even. */
+.site-nav .menu-toggle {
+	width: 1.5rem;
+	margin-left: -3px;
+	margin-right: -7px;
+	padding: 0;
+	justify-content: center;
+}
+.menu-toggle svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+.menu-toggle[aria-expanded='true'] svg {
+	transform: rotate(180deg);
+}
+.menu-list {
+	position: absolute;
+	z-index: 5;
+	top: 100%;
+	right: 0;
+	min-width: 17rem;
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+	list-style: none;
+	background: var(--surface);
+}
+@media (max-width: 40rem) {
+	.site-nav .menu {
+		position: static;
+	}
+	.menu-list {
+		left: var(--space-6);
+		right: var(--space-6);
+		min-width: 0;
+	}
+}
+.menu-list a {
+	min-height: 2.75rem;
+	color: var(--muted);
+	text-decoration: none;
+	display: flex;
+}
+.menu-list a:hover {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+.menu-list[hidden] {
+	display: none;
+}
+
+/* Footer */
+.site-footer {
+	margin-top: var(--space-24);
+	padding-block: var(--space-8) var(--space-12);
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.site-footer .wrap {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-4) var(--space-8);
+}
+.site-footer ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-6);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.footer-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1) var(--space-6);
+}
+.footer-meta p {
+	margin: 0;
+}
+.site-footer a {
+	color: var(--muted);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+.site-footer a:hover {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.3em;
+}
+
+/* Page layout: a narrow label rail and a content column */
+.layout {
+	display: grid;
+	align-items: start;
+	gap: var(--space-4) var(--space-12);
+}
+/* Hang the label and the first line of its content from the same line (the
+   top of the capital letters). The label then sits at the same height on
+   every page, whatever size the first line is. Browsers without text-box
+   support ignore this and fall back to ordinary box alignment. */
+.layout > .rail-label,
+.layout > :nth-child(2),
+.layout > :nth-child(2) :first-child {
+	text-box-trim: trim-start;
+	text-box-edge: cap alphabetic;
+}
+@media (min-width: 52rem) {
+	.layout {
+		grid-template-columns: var(--rail) minmax(0, 1fr);
+	}
+}
+.rail-label {
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	color: var(--muted);
+}
+/* On the home page the label stays in view beside the feed, as the contents list does on a work page. */
+@media (min-width: 52rem) {
+	.rail-label-sticky {
+		position: sticky;
+		top: var(--space-6);
+	}
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+h1 {
+	font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+}
+h2 {
+	font-size: 1.5rem;
+}
+h3 {
+	font-size: 1.25rem;
+	font-weight: 500;
+}
+p {
+	margin: 0 0 var(--space-4);
+}
+.prose {
+	max-width: var(--measure);
+}
+.muted {
+	color: var(--muted);
+}
+.mono,
+time {
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+	color: var(--muted);
+}
+.top-gap {
+	margin-top: var(--space-16);
+}
+
+/* Avatar: the line drawing is used as a mask, so it takes the text colour
+   and works in both themes. */
+.avatar {
+	display: inline-block;
+	flex: none;
+	background-color: currentColor;
+	-webkit-mask: var(--face) center / contain no-repeat;
+	mask: var(--face) center / contain no-repeat;
+}
+
+/* Long-form text: case studies and essays */
+.article-head {
+	max-width: var(--measure);
+}
+.article-head .lede {
+	margin: var(--space-6) 0 0;
+	font-size: 1.25rem;
+	line-height: 1.55;
+	color: var(--muted);
+	/* never leave a single word alone on the last line */
+	text-wrap: pretty;
+}
+.article-body {
+	margin-top: var(--space-16);
+}
+.next-project {
+	max-width: var(--measure);
+	margin-top: var(--space-16);
+	padding-top: var(--space-6);
+	border-top: 1px solid var(--line);
+}
+.next-project p {
+	margin: 0;
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.next-project strong {
+	font-weight: 600;
+	color: var(--text);
+}
+.article-body .prose > :first-child {
+	margin-top: 0;
+}
+.prose h2 {
+	margin: var(--space-16) 0 var(--space-4);
+	font-size: 1.5rem;
+}
+.prose h3 {
+	margin: var(--space-8) 0 var(--space-3);
+}
+.prose ul,
+.prose ol {
+	margin: 0 0 var(--space-4);
+	padding-left: 1.25rem;
+}
+.prose li {
+	margin-bottom: var(--space-2);
+	padding-left: var(--space-1);
+}
+.prose li::marker {
+	color: var(--muted);
+}
+.prose strong {
+	font-weight: 600;
+}
+.prose code {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+	background: var(--surface);
+	padding: 0.1em 0.3em;
+}
+/* Gaps in a draft. Every .todo must be filled or removed before publishing. */
+.prose .todo {
+	color: var(--muted);
+	font-style: italic;
+}
+.prose .todo strong {
+	font-style: normal;
+	font-weight: 600;
+	color: var(--text);
+}
+.figure {
+	margin: var(--space-12) 0;
+}
+.figure .frame {
+	aspect-ratio: 16 / 10;
+	background: var(--surface);
+	display: flex;
+	align-items: flex-end;
+	padding: var(--space-4);
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+	color: var(--muted);
+}
+.figure figcaption {
+	margin-top: var(--space-3);
+	font-size: 0.9375rem;
+	color: var(--muted);
+	max-width: var(--measure);
+}
+.rail-nav {
+	position: sticky;
+	top: var(--space-6);
+	align-self: baseline;
+	font-size: 0.9375rem;
+}
+.rail-nav p {
+	margin: 0 0 var(--space-2);
+	color: var(--muted);
+	font-weight: 500;
+}
+.rail-nav ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.rail-nav a {
+	display: block;
+	padding: var(--space-1) 0;
+	color: var(--muted);
+	text-decoration: none;
+}
+.rail-nav a:hover,
+.rail-label a:hover {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.3em;
+}
+/* The section being read, set by the small script on the work pages as the page scrolls. */
+.rail-nav a {
+	position: relative;
+}
+.rail-nav a[aria-current="location"] {
+	color: var(--text);
+}
+.rail-nav a[aria-current="location"]::before {
+	content: '';
+	position: absolute;
+	left: calc(-1 * var(--space-3));
+	top: 0.3em;
+	bottom: 0.3em;
+	width: 2px;
+	background: var(--accent);
+}
+.rail-label a {
+	color: var(--muted);
+	text-decoration: none;
+}
+@media (max-width: 51.99rem) {
+	.rail-nav {
+		position: static;
+		margin-bottom: var(--space-4);
+	}
+	/* On a phone the page title matters more than a long contents list. */
+	.rail-nav ol {
+		display: none;
+	}
+}
+
+/* About */
+.about-intro {
+	margin: 0;
+	max-width: 36rem;
+	font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+	line-height: 1.45;
+}
+.about-intro-2 {
+	margin: var(--space-6) 0 0;
+	max-width: 36rem;
+	font-size: 1.25rem;
+	line-height: 1.55;
+}
+.about-figure {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0 0 var(--space-6);
+}
+.about-row {
+	margin-top: var(--space-16);
+}
+.prose .principles {
+	list-style: none;
+	margin: 0 0 var(--space-6);
+	padding: 0;
+	display: grid;
+	gap: var(--space-3);
+}
+.principles li {
+	margin: 0;
+	padding: 0;
+}
+.principles strong {
+	font-weight: 600;
+}
+.about-rail .about-portrait {
+	display: block;
+	width: 100%;
+	max-width: var(--rail);
+	height: auto;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+@media (max-width: 51.99rem) {
+	.about-rail .about-portrait {
+		max-width: 9rem;
+		margin-bottom: var(--space-4);
+	}
+}
+.about-note {
+	margin: var(--space-6) 0 0;
+	font-size: 1rem;
+	color: var(--muted);
+}
+.contact-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-6);
+}
+.contact-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+
+/* Essays use the reading serif. It loads only on essay pages. */
+.essay {
+	font-family: 'Literata Variable', Georgia, serif;
+	font-size: 1.1875rem;
+	line-height: 1.75;
+}
+.essay h1,
+.essay h2,
+.essay h3 {
+	font-family: 'Literata Variable', Georgia, serif;
+	font-weight: 600;
+	letter-spacing: -0.005em;
+}
+.essay .prose {
+	max-width: 38rem;
+}
+.essay .prose blockquote {
+	margin: var(--space-6) 0;
+	padding: 0 0 0 var(--space-6);
+	color: var(--muted);
+	font-style: italic;
+}
+.essay .prose blockquote p {
+	margin: 0;
+}
+.essay .prose img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: var(--space-6) 0;
+}
+/* An animated picture with a still twin: <div class="motion-swap"> with the animated image, then the still one (each in its own
+   paragraph, as Markdown makes them). Visitors who ask for less motion get the still one. */
+.essay .prose .motion-swap p + p {
+	display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.essay .prose .motion-swap p:first-child {
+		display: none;
+	}
+	.essay .prose .motion-swap p + p {
+		display: block;
+	}
+}
+.essay .prose .video {
+	margin: var(--space-6) 0;
+}
+/* Numbered item titles that are real headings but read like bold body text (as in "The long and short of tick and talk"): wrap the items in
+   <div class="steps"> (blank lines around the Markdown) and write each title as a ## heading. A clear gap above, a small one below. */
+.essay .prose .steps h2 {
+	margin: var(--space-8) 0 var(--space-2);
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: inherit;
+	letter-spacing: normal;
+	break-after: avoid;
+}
+/* Keeps a paragraph from ending on a single word on its own line (browsers that do not support it ignore it). */
+.essay .prose p {
+	text-wrap: pretty;
+}
+/* A small picture the text wraps around. In the essay's Markdown: <div class="float-left"> with a blank line, the image, a blank line, </div>.
+   The text goes on beneath it, and a list or heading after it starts below the picture. On phones it stops floating and sits above the text. */
+.essay .prose .float-left {
+	float: left;
+	margin: var(--space-1) var(--space-6) var(--space-3) 0;
+}
+.essay .prose .float-left p {
+	margin: 0;
+}
+.essay .prose .float-left img {
+	margin: 0;
+}
+.essay .prose .float-left ~ ul,
+.essay .prose .float-left ~ ol,
+.essay .prose .float-left ~ h2 {
+	clear: left;
+}
+@media (max-width: 40rem) {
+	.essay .prose .float-left {
+		float: none;
+		margin: var(--space-6) 0;
+	}
+}
+/* A video placeholder shaped like the player (16:9, so nothing jumps when it
+   loads). Nothing is requested from YouTube until the reader presses play. */
+.video-stage {
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	aspect-ratio: 16 / 9;
+	min-height: 13rem;
+	background: var(--surface);
+}
+.video-stage.is-playing {
+	background: #000;
+}
+@media (max-width: 40rem) {
+	.video-stage {
+		aspect-ratio: auto;
+		height: 15.5rem;
+	}
+}
+.video-start {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: var(--space-2);
+	padding: var(--space-4) var(--space-4) 3.25rem;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font-family: var(--font-sans);
+	text-align: center;
+	cursor: pointer;
+}
+.video-play {
+	display: grid;
+	place-items: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	margin-bottom: var(--space-1);
+	border-radius: 50%;
+	background: var(--text);
+	color: var(--bg);
+}
+.video-play svg {
+	width: 2rem;
+	height: 2rem;
+	fill: currentColor;
+}
+.video-start:hover .video-play,
+.video-start:focus-visible .video-play {
+	background: var(--link);
+}
+.video-start:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: -6px;
+}
+.video-start-title {
+	max-width: 28rem;
+	font-size: 1.125rem;
+	font-weight: 500;
+}
+.video-start-hint {
+	max-width: 28rem;
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.video-stage .video-ext {
+	position: absolute;
+	left: 50%;
+	bottom: var(--space-1);
+	transform: translateX(-50%);
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding-inline: var(--space-3);
+	font-family: var(--font-sans);
+	font-size: 0.9375rem;
+	white-space: nowrap;
+}
+/* A video with a thumbnail: the picture is hosted on this site, 16:9, with a
+   plain play button in the middle. The explanation sits under the picture. */
+.post .video {
+	max-width: var(--measure);
+	margin-top: var(--space-4);
+}
+.video-stage.has-thumb {
+	min-height: 0;
+	aspect-ratio: 16 / 9;
+	height: auto;
+	background: #000;
+}
+.video-stage.has-thumb > img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	margin: 0;
+}
+/* Essay pictures are often 4:3 with black bars; keep the upper part of the frame. */
+.essay .video-stage.has-thumb > img {
+	object-position: 50% 30%;
+}
+.video-stage.has-thumb .video-start {
+	padding: 0;
+	gap: 0;
+}
+.video-stage.has-thumb .video-play {
+	margin: 0;
+	background: #fff;
+	color: #000;
+}
+.video-stage.has-thumb .video-start:hover .video-play,
+.video-stage.has-thumb .video-start:focus-visible .video-play {
+	background: var(--link);
+	color: #000;
+}
+.video-caption {
+	margin: var(--space-3) 0 0;
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.video-stage iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* Now posts */
+.post-list {
+	display: grid;
+	gap: var(--space-12);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.post .meta {
+	display: block;
+	margin-bottom: var(--space-1);
+}
+.post .summary {
+	font-size: 1.25rem;
+	line-height: 1.5;
+	max-width: var(--measure);
+	margin: 0;
+}
+/* A dated update under the summary: a line of space above it. */
+.post .summary.update {
+	margin-top: 1.5em;
+}
+/* Several photos in an update: one row of equal thumbnails at their own
+   proportions, each opening larger. On narrow screens they stack. */
+.photos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	margin-top: var(--space-4);
+	max-width: var(--measure);
+}
+.photos .photo {
+	flex: 1 1 10rem;
+	max-width: 12rem; /* never larger than a lone photo's thumbnail, so two photos do not grow */
+	min-width: 0;
+	margin-top: 0;
+}
+.photos .photo-thumb,
+.photos .photo-thumb img {
+	width: 100%;
+}
+/* Square thumbnails (a post with photoShape: square): the cell is only as wide as the thumbnail, so the gaps match the 3:2 rows. */
+.photos .photo.photo-square {
+	flex: 0 0 8rem;
+	max-width: 8rem;
+}
+@media (max-width: 40rem) {
+	.photos .photo {
+		flex-basis: 100%;
+	}
+}
+/* Book covers in an update: side by side, each a link to the publisher's page
+   for that book. Each cover is sized from the printed book's real height in
+   inches (--h) at --k per inch, so the books keep their true proportions, and
+   the row shrinks as one on narrow screens. */
+.covers {
+	margin-top: var(--space-4);
+}
+.covers ul {
+	--k: 1.11rem;
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.covers li {
+	flex: 0 1 calc(var(--h) * var(--a) * var(--k));
+	min-width: 0;
+}
+.covers a {
+	display: block;
+	outline-offset: 3px;
+}
+.covers a:hover {
+	outline: 2px solid var(--link);
+}
+.covers img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.covers-credit {
+	margin: var(--space-2) 0 0;
+	font-size: 0.9375rem;
+	color: var(--muted);
+	max-width: var(--measure);
+}
+.post details {
+	max-width: var(--measure);
+	margin-top: var(--space-3);
+}
+/* The "read more" control is a small pill of three dots. It turns into a dash
+   when the update is open. Its name is read aloud ("Read more", "Show less")
+   and shown only as a hint on hover or keyboard focus. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+.post summary.more {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	cursor: pointer;
+	list-style: none;
+	color: var(--text);
+}
+.post summary.more::-webkit-details-marker {
+	display: none;
+}
+.post .pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 1.375rem;
+	border-radius: 999px;
+	background: var(--line);
+	color: var(--text);
+}
+.post .pill svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+.post summary.more:hover .pill,
+.post summary.more:focus-visible .pill {
+	background: var(--link);
+	color: var(--bg);
+}
+.post summary.more:focus-visible {
+	outline: none;
+}
+.post summary.more:focus-visible .pill {
+	outline: 2px solid var(--link);
+	outline-offset: 3px;
+}
+.post details[open] .dots,
+.post details:not([open]) .dash,
+.post details[open] .more-text,
+.post details:not([open]) .less-text,
+.post details[open] .hint-more,
+.post details:not([open]) .hint-less {
+	display: none;
+}
+.post .hint {
+	position: absolute;
+	left: 100%;
+	/* level with the pill: a line as tall as the pill (1.375rem), starting where the pill starts */
+	top: 1px;
+	line-height: 1.375rem;
+	margin-left: var(--space-3);
+	font-size: 0.9375rem;
+	color: var(--muted);
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+}
+.post summary.more:hover .hint,
+.post summary.more:focus-visible .hint {
+	opacity: 1;
+}
+.post details[open] summary.more {
+	margin-bottom: var(--space-2);
+}
+.more-link {
+	margin-top: var(--space-12);
+}
+.post-list > li[hidden] {
+	display: none;
+}
+/* "Load more" under the home feed: a button that looks like an inline link
+   (role A), and the closing line that replaces it after the last update. */
+.load-more {
+	margin: var(--space-12) 0 0;
+	padding: 0;
+	min-height: 2.75rem;
+	border: 0;
+	background: none;
+	color: var(--link);
+	font: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+.load-more:hover {
+	text-decoration-thickness: 2px;
+}
+.load-more:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 3px;
+}
+.feed-end {
+	margin: var(--space-12) 0 0;
+	padding-top: var(--space-6);
+	border-top: 1px solid var(--line);
+	max-width: var(--measure);
+	color: var(--muted);
+}
+.feed-end[hidden] {
+	display: none;
+}
+.year {
+	font-size: 0.9375rem;
+	font-weight: 500;
+	color: var(--muted);
+	margin: var(--space-16) 0 var(--space-6);
+}
+.year:first-child {
+	margin-top: 0;
+}
+
+/* Work list */
+.work-list {
+	display: grid;
+	gap: var(--space-12);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.work-item a {
+	text-decoration: none;
+	color: inherit;
+	display: block;
+}
+.work-item h2 {
+	font-size: 1.5rem;
+	font-weight: 500;
+}
+.work-item a:hover h2,
+.work-item a:focus-visible h2 {
+	text-decoration: underline;
+	text-decoration-color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+.work-item p {
+	margin: var(--space-2) 0 0;
+	color: var(--muted);
+	max-width: var(--measure);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	a,
+	.site-nav a,
+	.site-nav button {
+		transition: color 0.15s ease;
+	}
+}
+
+/* Keep a hyphenated word together on one line (for example "AI-assisted"). */
+.nowrap {
+	white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Project pages (design-system.md 7.5 and 7.8)                        */
+/* ------------------------------------------------------------------ */
+
+/* The row of facts under the title, and the "Interactive demo:" line under it. */
+.facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-4) var(--space-6);
+	margin: var(--space-8) 0 0;
+	padding: var(--space-4) 0 0;
+	border-top: 1px solid var(--line);
+}
+@media (min-width: 40rem) {
+	.facts {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.facts dt {
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+.facts dd {
+	margin: var(--space-1) 0 0;
+	font-weight: 500;
+}
+.facts-wide {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	/* One space between "Interactive demo:" and the link (0.3em is a normal space). */
+	gap: var(--space-1) 0.3em;
+}
+.facts-wide dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.facts-wide a {
+	font-weight: 500;
+}
+
+/* The main picture, with the pointer arrow on it. */
+.pl-hero {
+	margin: var(--space-8) 0 0;
+}
+.pl-frame {
+	position: relative;
+	overflow: hidden;
+	outline: 1px solid var(--line);
+}
+.pl-hero img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.pl-hero figcaption {
+	margin-top: var(--space-3);
+	text-wrap: pretty;
+	font-size: 0.9375rem;
+	color: var(--muted);
+	max-width: var(--measure);
+}
+/* The interactive demo link sits on its own line under the hero's caption (design-system.md 7.5). */
+.pl-hero .pl-demo {
+	display: block;
+	margin-top: var(--space-2);
+	font-size: 1rem;
+	font-weight: 500;
+}
+.pl-hero .pl-demo a {
+	color: var(--link);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.pl-hero .pl-demo a:hover {
+	text-decoration-thickness: 2px;
+}
+/* Tilted 40 degrees, no shadow, hidden on phones (design-system.md 7.8). */
+.pl-hero .arrow-pointer {
+	position: absolute;
+	height: auto;
+	max-width: none;
+	transform-origin: 96.7% 50%;
+	transform: rotate(-40deg);
+	/* lifted 15 px (Supreo, 23 Nov 2026; first 20 px, then lowered by 5); a separate property, so it adds to the breathing sway instead of replacing it */
+	translate: 0 -15px;
+	pointer-events: none;
+}
+@media (max-width: 40rem) {
+	.pl-hero .arrow-pointer {
+		display: none;
+	}
+}
+/* The arrow breathes: it draws back along its own direction by 19% of its length and returns, once every
+   3.5 seconds, so it seems to point at the picture rather than sit on it. Not for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+	.pl-hero .arrow-pointer {
+		animation: arrow-breathe 3.5s ease-in-out infinite;
+	}
+	@keyframes arrow-breathe {
+		0%,
+		100% {
+			transform: rotate(-40deg) translateX(0);
+		}
+		50% {
+			transform: rotate(-40deg) translateX(-19%);
+		}
+	}
+}
+
+/* One large sentence under the hero. */
+.callout {
+	max-width: 34rem;
+	margin: var(--space-16) 0 0;
+	font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem);
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+/* Text blocks in project pages (written as raw HTML inside the Markdown). */
+.pl-body {
+	margin-top: var(--space-16);
+}
+.decisions {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--space-6) var(--space-8);
+	margin: var(--space-6) 0;
+}
+@media (min-width: 40rem) {
+	.decisions {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.decisions h3 {
+	margin: 0 0 var(--space-1);
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+.decisions p {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* Two images side by side. */
+.pair {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0 var(--space-6);
+	margin-bottom: var(--space-6);
+}
+@media (min-width: 40rem) {
+	.pair {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.pair .figure {
+	margin-bottom: 0;
+}
+
+/* One small image: text and picture side by side under their own heading (about 55 / 45),
+   stacked on narrow screens. Add the class "beside-flip" to put the picture on the left. */
+.beside {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-6) var(--space-8);
+	margin-top: var(--space-4);
+	align-items: start;
+}
+@media (min-width: 52rem) {
+	.beside {
+		grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+	}
+	.beside-flip {
+		grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+	}
+	.beside-flip .beside-fig {
+		order: -1;
+	}
+}
+.beside-text > :first-child {
+	margin-top: 0;
+}
+.beside-fig {
+	margin: 0;
+}
+.beside-fig .frame {
+	aspect-ratio: 4 / 3;
+}
+/* A figure full of small text (a screenshot of a dialog): left-aligned at about two thirds of the column, so its text stays readable without the picture towering over the page. */
+.figure-medium {
+	max-width: 40rem;
+}
+.figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	outline: 1px solid var(--line);
+}
+
+/* The "Try it" section: one large link, then a muted note. */
+.try-link {
+	font-size: 1.375rem;
+	line-height: 1.4;
+	margin-bottom: var(--space-3);
+}
+.try-note {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+/* Status pills after an essay title on the Writing list: NEW (mustard, lasts 7 days) and SNOOZED
+   (grey, for an essay on a short break). A small capitalised pill raised like a superscript. It is
+   raised with position, not vertical-align, so it never changes the height of the title's line. */
+.pill {
+	display: inline-block;
+	position: relative;
+	top: -0.9em;
+	margin-left: 0.4rem;
+	padding: 0.3rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+.new-tag {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.snoozed-tag {
+	background: var(--line);
+	color: var(--text);
+}
+/* Trim the empty space above and below the capitals so the word is centred in the pill.
+   The longer selector wins over the rule that trims the first line of a page (see .layout). */
+.layout > :nth-child(2) .pill:first-child,
+.pill {
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+}
+
+.figure-narrow {
+	max-width: 24rem;
+}
+
+/* A hero with real text beside a picture that has no words in it (hero.aside). The card keeps its own light
+   colours in both themes, like a screenshot would. On phones the text goes under the picture. */
+.pl-frame.has-aside {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-6);
+	align-items: center;
+	padding: var(--space-6);
+	background: #f5f3f1;
+}
+@media (min-width: 40rem) {
+	.pl-frame.has-aside {
+		grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+		gap: var(--space-8);
+	}
+}
+.pl-aside > * {
+	margin: 0;
+}
+/* Beside the picture: the label and quote start at its top edge and the note ends flush with its bottom edge. */
+@media (min-width: 40rem) {
+	.pl-aside {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+	}
+	.pl-aside .pl-aside-note {
+		margin-top: auto;
+		/* pulls the last line down so its baseline, not its line box, meets the picture's bottom edge */
+		margin-bottom: -0.5em;
+	}
+}
+.pl-aside-meta {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: #5f5b78;
+}
+.pl-aside-quote {
+	margin-top: var(--space-4);
+	font-family: var(--font-sans);
+	font-style: italic;
+	font-size: clamp(1.25rem, 1rem + 0.8vw, 1.5rem);
+	line-height: 1.3;
+	color: #150f33;
+	text-wrap: balance;
+}
+.pl-aside-note {
+	margin-top: var(--space-6);
+	font-size: 1rem;
+	line-height: 1.5;
+	color: #4b4862;
+}
+
+/* A row of big figures with a plain label under each, and a small source line (design-system.md, Work pages). */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-4);
+	margin: var(--space-6) 0;
+}
+.stats > div {
+	padding: var(--space-6) var(--space-4) var(--space-3);
+	background: var(--surface);
+	border-bottom: 4px solid var(--accent);
+}
+.stats p {
+	margin: 0;
+}
+.stat-num {
+	font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+	font-weight: 600;
+	line-height: 1.1;
+}
+.stat-label {
+	margin-top: var(--space-1);
+	color: var(--muted);
+	font-size: 0.9375rem;
+	line-height: 1.35;
+}
+
+/* "Try it" with a list of things to open: the link in bold-weight, a plain line under each. */
+.try-list {
+	margin: var(--space-4) 0;
+}
+.try-list li {
+	margin-bottom: var(--space-4);
+}
+.try-list a {
+	font-weight: 600;
+}
+.try-item-text {
+	display: block;
+	margin-top: var(--space-1);
+}
+
+/* No note under the quote: centre the label and quote beside the picture. */
+@media (min-width: 40rem) {
+	.pl-aside:not(:has(.pl-aside-note)) {
+		justify-content: center;
+	}
+}

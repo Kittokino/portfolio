@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url, essayMeta } from '../../lib/url';
+
+// Drafts show in the local preview only. Newest first by the essay's `date` (change a date in its settings to move it).
+const essays = (await getCollection('writing', (e) => import.meta.env.DEV || !e.data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+// "New" lasts 7 days from the date set in the essay's settings.
+const NEW_DAYS = 7;
+const expiry = (d?: Date) => (d ? new Date(d.getTime() + NEW_DAYS * 86400000).toISOString() : undefined);
+const isNew = (d?: Date) => !!d && Date.now() < d.getTime() + NEW_DAYS * 86400000;
+---
+
+<Base title="Writing" current="writing" description="Essays and notes on design and the things that shape how I see it.">
+	<div class="layout top-gap">
+		<h1 class="rail-label">Writing</h1>
+		{essays.length === 0 ? (
+			<p class="prose muted">Essays will appear here.</p>
+		) : (
+			<ul class="work-list">
+				{essays.map((e) => (
+					<li class="work-item">
+						<a href={url(`/writing/${e.id}/`)}>
+							<h2>
+								{e.data.title}
+								{isNew(e.data.new) && ' '}
+								{isNew(e.data.new) && <span class="pill new-tag" data-expires={expiry(e.data.new)}>New</span>}
+								{e.data.maintenance && ' '}
+								{e.data.maintenance && <span class="pill snoozed-tag">Snoozed</span>}
+							</h2>
+							<p>{e.data.summary}</p>
+							<span class="mono">
+								{essayMeta(e.data, true)}
+								{e.data.draft && ' · draft, local preview only'}
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		)}
+	</div>
+	<script>
+		// Drop a "New" pill whose 7 days have passed since the page was built.
+		document.querySelectorAll<HTMLElement>('[data-expires]').forEach((el) => {
+			if (Date.now() >= Date.parse(el.dataset.expires ?? '')) el.remove();
+		});
+	</script>
+</Base>

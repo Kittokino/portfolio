@@ -1,0 +1,602 @@
+---
+import Base from '../../layouts/Base.astro';
+import ZenControls from '../../components/ZenControls.astro';
+import ZenAbout from '../../components/ZenAbout.astro';
+import { url } from '../../lib/url';
+---
+
+<Base
+	title="Zen"
+	current="zen"
+	description="A quiet place to take a break. Nothing to read: a slow animation to watch, move with your pointer, and, if you like, listen to."
+>
+	<h1 class="visually-hidden">Zen</h1>
+	<p class="visually-hidden">
+		A slow, calm animation fills the window. Move the pointer, drag a finger or press the arrow keys, click or tap, or turn the mouse wheel, and see what happens: each theme answers in its own way.
+		Use the controls to pause it, turn on sound or colour, or change the month.
+	</p>
+	<canvas id="zen-canvas" class="zen-canvas" aria-hidden="true"></canvas>
+	<ZenAbout />
+	<div id="zen-teaser" class="zen-teaser" hidden>
+		{/* shown for any month still under construction (Supreo's pixel art, 3 Dec 2026); a still frame for visitors who ask for less motion */}
+		<picture>
+			<source media="(prefers-reduced-motion: reduce)" srcset={url('/zen/kitto-hammering-still.png')} />
+			<img
+				src={url('/zen/kitto-hammering.gif')}
+				alt="A pixel-art figure with a beard swings a sledgehammer at a rock, sending off sparks."
+				width="443"
+				height="443"
+			/>
+		</picture>
+		<p id="zen-teaser-text"></p>
+	</div>
+	<div class="zen-stage">
+		<ZenControls />
+		<p class="visually-hidden" id="zen-status" role="status" aria-live="polite"></p>
+		<noscript><p class="zen-noscript">This page needs scripts to show its animation.</p></noscript>
+	</div>
+
+	<script>
+		import { ZenEngine } from '../../zen/engine';
+		import { ZenAudio } from '../../zen/audio';
+		import { MONO, MONTHS } from '../../zen/palettes';
+		import { OFFERED_MONTHS, pickTheme, startMonth } from '../../zen/themes';
+		import { rootFor } from '../../zen/score';
+
+		const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+		const canvas = $<HTMLCanvasElement>('zen-canvas');
+		const status = $('zen-status');
+		const say = (text: string) => {
+			status.textContent = text;
+		};
+
+		let month = startMonth(new Date().getMonth()); // only the months on offer (themes/index.ts); this month if it is one of them
+		let pick = pickTheme(month);
+		// colour: a theme may open in colour (fireworks do); once the visitor uses the button, their choice stays
+		let colour = !!pick.family.colour;
+		let colourChosen = false;
+		let soundWanted = false;
+		const palette = () => (colour ? MONTHS[month].palette : MONO);
+		const engine = new ZenEngine(canvas, pick.theme, pick.family.soundtrack, rootFor(month), palette());
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		engine.calm = motion.matches; // a calmer pace for visitors who asked for less motion
+		motion.addEventListener('change', () => (engine.calm = motion.matches));
+
+		const audio = new ZenAudio();
+		audio.setRoot(rootFor(month));
+		audio.setSoundtrack(pick.family.soundtrack);
+		engine.onNote = (ev) => audio.play(ev); // the score's notes: the picture answers them, and the sound plays them
+		engine.onFx = (ev) => audio.fx(ev); // distant fireworks: the picture makes these sounds itself
+		// the name of a frozen figure (27 Nov 2026): a small label by the pointer while the animation is paused; a tap shows it for 3 s
+		const tip = document.createElement('div');
+		tip.setAttribute('aria-hidden', 'true'); // an extra for those who look; it is not needed to use the page
+		Object.assign(tip.style, {
+			position: 'fixed',
+			zIndex: '5',
+			pointerEvents: 'none',
+			display: 'none',
+			padding: '0.25rem 0.55rem',
+			borderRadius: '0.5rem',
+			background: 'rgba(8, 10, 20, 0.86)',
+			color: '#f2f4f8',
+			border: '1px solid rgba(255, 255, 255, 0.22)',
+			font: "500 0.8125rem/1.3 var(--font-sans, system-ui, sans-serif)",
+			whiteSpace: 'nowrap',
+		});
+		document.body.appendChild(tip);
+		let tipTimer = 0;
+		engine.onName = (name, x, y, hold) => {
+			clearTimeout(tipTimer);
+			if (!name) {
+				tip.style.display = 'none';
+				return;
+			}
+			tip.textContent = name;
+			tip.style.display = 'block';
+			const r = tip.getBoundingClientRect();
+			tip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, x + 14)) + 'px';
+			tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, y + 18)) + 'px';
+			if (hold) tipTimer = window.setTimeout(() => (tip.style.display = 'none'), 3000);
+		};
+		// the theme's technical readout (the Geminids: where the gaze points), small, in the top right corner below the header (2 Dec 2026).
+		// It is plain data for the eye, not announced to screen readers (it would change on every drag).
+		const readout = document.createElement('div');
+		readout.setAttribute('aria-hidden', 'true');
+		Object.assign(readout.style, {
+			position: 'fixed',
+			zIndex: '1',
+			pointerEvents: 'none',
+			display: 'none',
+			color: 'var(--muted)',
+			font: "400 0.875rem/1.3 var(--font-sans, system-ui, sans-serif)",
+			fontVariantNumeric: 'tabular-nums',
+			whiteSpace: 'nowrap',
+			textShadow: '0 0 6px rgba(0, 0, 0, 0.9)',
+		});
+		document.body.appendChild(readout);
+		const placeReadout = () => {
+			const head = document.querySelector<HTMLElement>('.site-header');
+			const wrap = document.querySelector<HTMLElement>('.site-header .wrap');
+			if (!head || !wrap) return;
+			readout.style.top = `${Math.round(head.getBoundingClientRect().bottom + 6)}px`;
+			readout.style.right = `${Math.round(window.innerWidth - wrap.getBoundingClientRect().right)}px`; // in line with the header's right edge
+		};
+		engine.onStatus = (text) => {
+			if (!text) {
+				readout.style.display = 'none';
+				return;
+			}
+			readout.textContent = text;
+			if (readout.style.display === 'none') {
+				readout.style.display = 'block';
+				placeReadout();
+			}
+		};
+		window.addEventListener('resize', placeReadout);
+		engine.onPoke = (nx) => audio.touch(nx); // a soft low note when it is touched
+		engine.onFrame = (breath, nx, ny) => {
+			audio.update(breath, nx, ny);
+		};
+
+		const label = (btn: HTMLElement, text: string) => {
+			btn.setAttribute('aria-label', text);
+			btn.title = text;
+		};
+
+		// the theme's own setting (the fireworks' wind): one button that steps through the states; every visit and every theme
+		// change starts at the first state; nothing is remembered
+		const settingBtn = $('zen-setting');
+		let settingIndex = 0;
+		const applySetting = () => {
+			const s = pick.family.setting;
+			if (pick.family.teaser) {
+				// a month under construction: a disabled question mark where the theme's own button would be
+				settingBtn.hidden = false;
+				settingBtn.dataset.setting = 'unknown';
+				settingBtn.dataset.state = 'none';
+				settingBtn.disabled = true;
+				label(settingBtn, 'This month\u2019s setting is not ready yet');
+				audio.setWind(false);
+				return;
+			}
+			settingBtn.disabled = false;
+			if (!s) {
+				settingBtn.hidden = true;
+				audio.setWind(false);
+				return;
+			}
+			const state = s.states[settingIndex];
+			settingBtn.hidden = false;
+			settingBtn.dataset.setting = s.id;
+			settingBtn.dataset.state = state.id;
+			const badge = settingBtn.querySelector('.zen-badge');
+			if (badge) badge.textContent = s.id === 'telescope' ? state.name : '';
+			const next = s.states[(settingIndex + 1) % s.states.length];
+			// an off/on setting speaks like the other buttons ("Turn lanterns on"); the others say where they are and what is next
+			label(settingBtn, s.toggle ? `Turn ${s.toggle} ${next.id === 'on' ? 'on' : 'off'}` : `${s.name}: ${state.name.toLowerCase()}. Press for ${next.name.toLowerCase()}.`);
+			pick.theme.applySetting?.(state.id);
+			audio.setWind(s.id === 'wind' && state.id === 'strong'); // strong wind can be heard
+		};
+
+		const colourBtn = $('zen-colour');
+		const showColour = () => {
+			colourBtn.setAttribute('aria-pressed', String(colour));
+			label(colourBtn, colour ? 'Turn colour off' : 'Turn colour on');
+		};
+		showColour();
+
+		// ---- the "about this animation" window (see ZenAbout.astro and src/zen/about/) ----
+		const aboutDlg = $<HTMLDialogElement>('zen-about');
+		const aboutBody = $('zen-about-body'); // the scrolling part
+		const aboutContent = $('zen-about-content'); // what is written into it
+		const aboutTitle = $('zen-about-title');
+		let resume = { playing: false, sound: false };
+
+		const hiddenNote = (text: string) => {
+			const s = document.createElement('span');
+			s.className = 'visually-hidden';
+			s.textContent = text;
+			return s;
+		};
+		/** An outside link: only https addresses, opened in a new tab. */
+		const outLink = (href: string, text: string) => {
+			const a = document.createElement('a');
+			a.href = /^https:\/\//.test(href) ? href : '#';
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+			a.textContent = text;
+			a.append(hiddenNote(' (opens in a new tab)'));
+			return a;
+		};
+		/** Write text into an element: [words](https://address) is a link and {3} a citation that points at source 3. */
+		const writeInto = (el: HTMLElement, text: string) => {
+			for (const part of text.replace(/\s+\{/g, '{').split(/(\[[^\]]+\]\([^)\s]+\)|\{\d+\})/g)) {
+				const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+				const cite = part.match(/^\{(\d+)\}$/);
+				if (link) el.append(outLink(link[2], link[1]));
+				else if (cite) {
+					const n = cite[1];
+					const a = document.createElement('a');
+					a.href = `#zen-src-${n}`;
+					a.className = 'zen-cite';
+					a.textContent = `[${n}]`;
+					a.setAttribute('aria-label', `Source ${n}`);
+					a.addEventListener('click', (e) => {
+						e.preventDefault();
+						document.getElementById('zen-sources')?.setAttribute('open', ''); // the sources are folded: unfold them first
+						const li = document.getElementById(`zen-src-${n}`);
+						li?.scrollIntoView({ block: 'center' });
+						li?.classList.add('zen-src-flash');
+						setTimeout(() => li?.classList.remove('zen-src-flash'), 1600);
+					});
+					el.append(a);
+				} else if (part) el.append(part);
+			}
+		};
+		/** Make an element (with the text written into it) and put it in `parent`. */
+		const make = <K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, text = '', cls = '') => {
+			const el = document.createElement(tag);
+			if (cls) el.className = cls;
+			if (text) writeInto(el, text);
+			parent.append(el);
+			return el;
+		};
+		/** A numbered section: its heading, and its body (paragraphs, or the real and chosen lists side by side). */
+		const section = (heading: string) => {
+			const sec = make(aboutContent, 'section', '', 'zen-sec');
+			make(sec, 'h3', heading);
+			return make(sec, 'div', '', 'zen-sec__body');
+		};
+		const renderAbout = (fam: typeof pick.family) => {
+			const c = fam.about!;
+			// the title in the bar is the theme's name (a screen reader also hears what the window is)
+			aboutTitle.textContent = '';
+			aboutTitle.append(fam.name, hiddenNote(' (about this animation)'));
+			aboutContent.textContent = '';
+			for (const para of Array.isArray(c.lede) ? c.lede : [c.lede]) make(aboutContent, 'p', para, 'zen-about__lede');
+			if (c.facts?.length) {
+				const grid = make(aboutContent, 'div', '', 'zen-facts');
+				for (const f of c.facts) {
+					const tile = make(grid, 'div', '', 'zen-fact');
+					make(tile, 'p', f.value, 'zen-fact__value');
+					make(tile, 'p', f.label, 'zen-fact__label');
+				}
+			}
+			for (const s of c.sections) {
+				const body = section(s.heading);
+				for (const p of s.paragraphs ?? []) make(body, 'p', p);
+				if (s.list?.length) {
+					const ul = make(body, 'ul', '', 'zen-try');
+					for (const item of s.list) make(ul, 'li', item);
+				}
+				if (s.compare) {
+					const cmp = make(body, 'div', '', 'zen-cmp');
+					for (const [label, items, cls] of [
+						['True to life', s.compare.real, 'zen-cmp__real'],
+						['Chosen for the screen', s.compare.chosen, 'zen-cmp__chosen'],
+					] as const) {
+						const col = make(cmp, 'div', '', cls);
+						make(col, 'h4', label);
+						const ul = make(col, 'ul');
+						for (const item of items) make(ul, 'li', item);
+					}
+				}
+			}
+			// further reading and the sources share one folded section (30 Nov 2026), to keep the window short
+			const src = section('Sources and further reading');
+			const det = make(src, 'details', '', 'zen-src');
+			det.id = 'zen-sources';
+			make(det, 'summary', `Further reading, and the ${c.sources.length} sources behind this page`);
+			const links = make(det, 'ul', '', 'zen-links');
+			for (const l of c.further) {
+				const li = make(links, 'li');
+				li.append(outLink(l.url, l.label));
+			}
+			const ol = make(det, 'ol');
+			c.sources.forEach((s, i) => {
+				const li = make(ol, 'li');
+				li.id = `zen-src-${i + 1}`;
+				li.append(outLink(s.url, s.label));
+			});
+			make(aboutContent, 'p', c.credit, 'zen-about__credit');
+		};
+		/**
+		 * Size and place the window (1 Dec 2026): it sits 15 px below the bottom of the face icon in the header and 15 px above the
+		 * top of the words in the footer, in portrait (a width of about 0.82 of the height, between 26rem and 36rem). The three
+		 * numbers go to the stylesheet as custom properties; on a phone the stylesheet makes it full screen and ignores them.
+		 */
+		const fitAbout = () => {
+			const root = document.documentElement.style;
+			const face = document.querySelector<HTMLElement>('.site-header .avatar');
+			let words = Infinity; // the top of the first line of footer text
+			document.querySelectorAll<HTMLElement>('.site-footer a, .site-footer p, .site-footer small, .site-footer span').forEach((el) => {
+				const r = document.createRange();
+				r.selectNodeContents(el);
+				for (const box of r.getClientRects()) if (box.height > 0 && box.width > 0) words = Math.min(words, box.top);
+			});
+			const top = (face ? face.getBoundingClientRect().bottom : 70) + 15;
+			const bottom = (words === Infinity ? innerHeight - 70 : words) - 15;
+			const h = Math.floor(bottom - top);
+			if (h < 320) {
+				for (const p of ['--zen-about-top', '--zen-about-h', '--zen-about-w']) root.removeProperty(p); // too small to be clever: the fallbacks
+				return;
+			}
+			const em = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+			const w = Math.min(42.5 * em, Math.max(26 * em, 0.86 * h), innerWidth - 48);
+			root.setProperty('--zen-about-top', `${Math.round(top)}px`);
+			root.setProperty('--zen-about-h', `${h}px`);
+			root.setProperty('--zen-about-w', `${Math.round(w)}px`);
+		};
+		window.addEventListener('resize', () => {
+			if (aboutDlg.open) fitAbout();
+		});
+		/** Open the window: the animation and the sound pause, and come back as they were when it closes. */
+		const openAbout = () => {
+			if (!pick.family.about || aboutDlg.open) return;
+			renderAbout(pick.family);
+			fitAbout();
+			resume = { playing: engine.playing, sound: soundWanted && engine.playing };
+			engine.setPlaying(false);
+			audio.disable();
+			aboutDlg.showModal();
+			aboutBody.scrollTop = 0;
+		};
+		aboutDlg.addEventListener('close', () => {
+			if (resume.playing) engine.setPlaying(true);
+			if (resume.sound) audio.enable();
+			say('Back to the animation.');
+		});
+		aboutDlg.addEventListener('click', (e) => {
+			if (e.target === aboutDlg) aboutDlg.close(); // a click on the dark backdrop closes it
+		});
+
+		// the name of the theme, above the controls: it opens the "about" window where the theme has one, otherwise it links
+		// to Wikipedia where there is a page; a fact is its tooltip
+		const nameBox = $('zen-name');
+		const showName = () => {
+			const { name, link, fact, about } = pick.family;
+			nameBox.textContent = '';
+			nameBox.title = fact;
+			if (about) {
+				const b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'zen-name-btn';
+				b.textContent = name;
+				b.setAttribute('aria-haspopup', 'dialog');
+				b.append(hiddenNote(' (about this animation, opens a window)'));
+				b.addEventListener('click', openAbout);
+				nameBox.append(b);
+			} else if (link) {
+				const a = document.createElement('a');
+				a.href = link;
+				a.target = '_blank';
+				a.rel = 'noopener noreferrer';
+				a.textContent = name;
+				a.draggable = false; // so a drag that starts on the name does not pick the link up
+				const hint = document.createElement('span');
+				hint.className = 'visually-hidden';
+				hint.textContent = ' (Wikipedia, opens in a new tab)';
+				a.append(hint);
+				nameBox.append(a);
+			} else {
+				nameBox.textContent = name;
+			}
+		};
+
+		// A month under construction shows its message; the pause, sound, colour and setting buttons stay but are disabled, and there is no sound.
+		const teaserEl = $('zen-teaser');
+		const prevBtn = $('zen-prev');
+		const nextBtn = $('zen-next');
+		const applyMonthUi = () => {
+			const msg = pick.family.teaser;
+			teaserEl.hidden = !msg;
+			$('zen-teaser-text').textContent = msg ?? '';
+			// the controls stay in place but are disabled
+			for (const id of ['zen-play', 'zen-colour', 'zen-sound']) ($(id) as HTMLButtonElement).disabled = !!msg;
+			if (msg) {
+			if (soundWanted) {
+					soundWanted = false;
+					$('zen-sound').setAttribute('aria-pressed', 'false');
+					label($('zen-sound'), 'Turn sound on');
+					void audio.disable();
+				}
+			}
+			// the ends of the offered months: the button is dimmed and does nothing (aria-disabled keeps it focusable)
+			const i = OFFERED_MONTHS.indexOf(month);
+			prevBtn.setAttribute('aria-disabled', String(i <= 0));
+			nextBtn.setAttribute('aria-disabled', String(i >= OFFERED_MONTHS.length - 1));
+		};
+
+		const showMonth = (first = false) => {
+			engine.setPalette(palette()); // first, so the new picture is drawn in the new month's colours
+			if (!first) {
+				pick = pickTheme(month);
+				if (!colourChosen) {
+					colour = !!pick.family.colour;
+					showColour();
+				}
+				engine.setTheme(pick.theme, pick.family.soundtrack, rootFor(month));
+				audio.setSoundtrack(pick.family.soundtrack);
+				settingIndex = 0;
+				applySetting();
+			}
+			$('zen-month').textContent = MONTHS[month].name;
+			engine.setPalette(palette());
+			audio.setRoot(rootFor(month));
+			showName();
+			applyMonthUi();
+			if (!first) say(pick.family.teaser ? `${MONTHS[month].name}: ${pick.family.teaser}` : `${MONTHS[month].name}: ${pick.family.name}.`);
+		};
+		showMonth(true);
+		applySetting();
+		// Esc turns a setting that asks for it (the telescope) back to its first state; the about window keeps Esc for itself
+		window.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape' || aboutDlg.open) return;
+			const s = pick.family.setting;
+			if (!s || !s.escapes || settingIndex === 0) return;
+			settingIndex = 0;
+			applySetting();
+			say(`${s.name}: ${s.states[0].name.toLowerCase()}.`);
+		});
+		settingBtn.addEventListener('click', () => {
+			const s = pick.family.setting;
+			if (!s) return;
+			settingIndex = (settingIndex + 1) % s.states.length;
+			applySetting();
+			say(`${s.name}: ${s.states[settingIndex].name.toLowerCase()}.`);
+		});
+
+		const step = (by: number) => {
+			const i = OFFERED_MONTHS.indexOf(month) + by;
+			if (i < 0 || i >= OFFERED_MONTHS.length) return; // the ends: nothing earlier or later is offered
+			month = OFFERED_MONTHS[i];
+			showMonth();
+		};
+		prevBtn.addEventListener('click', () => step(-1));
+		nextBtn.addEventListener('click', () => step(1));
+
+		const play = $('zen-play');
+		play.addEventListener('click', () => {
+			const on = !engine.playing;
+			engine.setPlaying(on);
+			play.dataset.playing = String(on);
+			label(play, on ? 'Pause the animation' : 'Play the animation');
+			say(on ? 'Playing.' : 'Paused.');
+			if (soundWanted) (on ? audio.enable() : audio.disable());
+		});
+
+		colourBtn.addEventListener('click', () => {
+			colour = !colour;
+			colourChosen = true;
+			showColour();
+			engine.setPalette(palette());
+			say(colour ? `Colour on: ${MONTHS[month].palette.name}.` : 'Black and white.');
+		});
+
+		const soundBtn = $('zen-sound');
+		if (ZenAudio.supported()) {
+			soundBtn.hidden = false;
+			soundBtn.addEventListener('click', async () => {
+				soundWanted = !soundWanted;
+				soundBtn.setAttribute('aria-pressed', String(soundWanted));
+				label(soundBtn, soundWanted ? 'Turn sound off' : 'Turn sound on');
+				if (soundWanted && engine.playing) await audio.enable();
+				else await audio.disable();
+				say(soundWanted ? 'Sound on.' : 'Sound off.');
+			});
+		}
+
+		// leaving the page ends the sound
+		window.addEventListener('pagehide', () => audio.close());
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) audio.disable();
+			else if (soundWanted && engine.playing) audio.enable();
+		});
+	</script>
+</Base>
+
+<style is:global>
+	/* The Zen page is always dark, whatever theme the rest of the site is in, and its header, controls and
+	   footer use the dark colours. The animation fills the whole window behind them. */
+	body:has(.zen-stage) {
+		--bg: #000000;
+		--surface: #111111;
+		--text: #e1e4de;
+		--muted: #a1a49c;
+		--line: #3e4246;
+		--link: #7ba1ab;
+		--face-bg: #f2f4f0;
+		--face-surface: #f2f4f0;
+		--face-ink: #1a2021;
+	}
+	/* above the animation, which sits at the back of the page */
+	body:has(.zen-stage) .site-header,
+	body:has(.zen-stage) .site-footer {
+		position: relative;
+		z-index: 1;
+	}
+	/* The Work menu drops down over the stage, so the header must sit above it, or the menu closes as the pointer enters it. */
+	body:has(.zen-stage) .site-header {
+		z-index: 2;
+		background: none; /* the sticky header's solid background would hide the animation behind it */
+		box-shadow: none;
+	}
+	.zen-canvas {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		display: block;
+		width: 100vw;
+		height: 100vh;
+	}
+	/* The page is exactly one window tall, so the mouse wheel is free to use for the animation. */
+	body:has(.zen-stage) {
+		height: 100dvh;
+		overflow: hidden;
+		touch-action: none; /* a finger dragging on the picture turns the Geminids' gaze; it must not scroll the page */
+		/* Dragging across the picture must not highlight the header, footer and name pill or pick them up (the pill's link was
+		   being dragged about like a file). Links and buttons still click and can still be reached by keyboard. */
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+	body:has(.zen-stage) main {
+		display: flex;
+		min-height: 0;
+	}
+	body:has(.zen-stage) main > .wrap {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+	body:has(.zen-stage) .site-footer {
+		margin-top: 0;
+		padding-block: var(--space-4) var(--space-6);
+	}
+	.zen-stage {
+		flex: 1;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		min-height: 0;
+		padding-bottom: var(--space-4);
+	}
+	/* the message of a month under construction, in the middle of the window over the black */
+	.zen-teaser {
+		position: fixed;
+		inset: 0;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-4);
+		padding: var(--space-6) var(--space-6) 17rem; /* room for the name and the controls below */
+		text-align: center;
+		color: var(--text);
+		font-size: 1.25rem;
+		line-height: 1.5;
+		pointer-events: none;
+	}
+	.zen-teaser img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: min(18rem, 70vw);
+		max-height: 28vh;
+		image-rendering: pixelated;
+	}
+	.zen-teaser p {
+		margin: 0;
+	}
+	.zen-teaser[hidden] {
+		display: none;
+	}
+	.zen-noscript {
+		color: var(--muted);
+	}
+</style>

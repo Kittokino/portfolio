@@ -1,0 +1,53 @@
+---
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import Base from '../../layouts/Base.astro';
+import Reveal from '../../components/Reveal.astro';
+import VideoPlayers from '../../components/VideoPlayers.astro';
+import { getCollection, render } from 'astro:content';
+import { url, essayMeta } from '../../lib/url';
+
+export async function getStaticPaths() {
+	const essays = await getCollection('writing', (e) => import.meta.env.DEV || !e.data.draft);
+	return essays.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+// The next essay is the next one down the Writing list (newest first by date); the last essay links back to the list.
+const all = (await getCollection('writing', (e) => import.meta.env.DEV || !e.data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const next = all[all.findIndex((e) => e.id === entry.id) + 1];
+const { title, date, dateApproximate, revised, topic, draft, summary, maintenance } = entry.data;
+---
+
+<Base title={title} current="writing" description={summary} noindex={draft} maintenance={maintenance}>
+	<div class="layout top-gap">
+		<p class="rail-label"><a href={url('/writing/')}>Writing</a></p>
+		<article class="essay">
+			<header class="article-head">
+				<span class="mono">
+					{essayMeta({ date, dateApproximate, revised, topic })}
+					{draft && ' · draft, local preview only'}
+				</span>
+				<h1>{title}</h1>
+			</header>
+
+			<div class="article-body">
+				<div class="prose"><Content /></div>
+			</div>
+
+			<footer class="next-project">
+				{next ? (
+					<p><strong>Next essay:</strong> <a href={url(`/writing/${next.id}/`)}>{next.data.title}</a></p>
+				) : (
+					<p><a href={url('/writing/')}>Back to all writing</a></p>
+				)}
+			</footer>
+		</article>
+	</div>
+	<Reveal />
+	<VideoPlayers />
+</Base>
+

@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+// Keep this page true. Update it whenever a service is added to the site:
+// analytics, comments, embeds, fonts or anything else loaded from another host.
+---
+
+<Base
+	title="Cookies and privacy"
+	current="none"
+	description="What this site stores in your browser, and what loads from other companies. Short version: no cookies of its own, and a simple visitor count that does not track you."
+>
+	<div class="layout top-gap">
+		<h1 class="rail-label">Cookies and privacy</h1>
+		<div class="prose">
+			<p>
+				Short version: this site sets no cookies of its own and does not track you. It uses a simple visitor counter. Here
+				is the detail.
+			</p>
+
+			<h2>What this site stores</h2>
+			<p>
+				If you switch between the light and dark theme, your choice is saved in your browser's local storage under the
+				name “theme”, so the site looks the same next time. It stays on your device and is never sent to me or to
+				anyone else. Clearing your browser data removes it.
+			</p>
+
+			<h2>Visitor counts</h2>
+			<p>
+				This site uses <a href="https://www.goatcounter.com">GoatCounter</a> to gather basic traffic data, such as which
+				pages are read. It sets no cookies and does not build a profile of you. To find out more about what it does, visit <a href="https://www.goatcounter.com">the GoatCounter website</a>.
+			</p>
+
+			<h2>Videos</h2>
+			<p>
+				Some updates include a YouTube video. The picture you see is stored on this site, and nothing is requested from
+				YouTube until you press play. When you do, the video loads in YouTube's privacy-enhanced mode. YouTube may
+				still set cookies or store data in your browser, under <a href="https://policies.google.com/privacy">Google's
+				privacy policy</a>. If you would rather not, do not press play.
+			</p>
+
+			<h2>Where the site is hosted</h2>
+			<p>
+				The site is hosted on GitHub Pages. As with any web host, GitHub may log technical details such as your IP
+				address when your browser asks for a page. That is covered by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's
+				privacy statement</a>. The fonts and icons are part of this site, so opening a page does not contact Google. The only other company
+				contacted is GoatCounter, described above.
+			</p>
+
+			<h2>Links to other sites</h2>
+			<p>
+				Links to Wikipedia, publishers, YouTube and other sites open in a new tab. Those sites have their own policies.
+			</p>
+
+			<h2>Questions</h2>
+			<p><a href={`mailto:${site.email}`}>Email me</a> if anything here is unclear.</p>
+
+			<p class="mono">Last reviewed 28 November 2026</p>
+		</div>
+	</div>
+</Base>

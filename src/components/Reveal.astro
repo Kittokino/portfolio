@@ -1,0 +1,77 @@
+---
+// The one motion rule for images in long pages (design-system.md, section 8.1):
+// images below the first screen fade in once, when loaded and in view.
+// Text never animates. Include this on article pages, essays and the update
+// lists only. Nothing is hidden unless this script runs, and nothing is hidden
+// when the reader prefers reduced motion. After the page adds more content (for
+// example "Load more"), it dispatches "reveal:refresh" and this script looks again.
+---
+
+<script>
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (!reduce && 'IntersectionObserver' in window) {
+		const scan = () => {
+			// A figure fades as one piece with its caption. A bare image fades alone.
+			const units = new Set<HTMLElement>();
+			document.querySelectorAll<HTMLImageElement>('article img').forEach((img) => {
+				if (img.closest('dialog')) return; // the enlarged photo opens in its own dialog
+				units.add(
+					(img.closest('figure') ??
+						img.closest('.photo-thumb') ??
+						img.closest('.covers a') ??
+						img.closest('.video') ??
+						img) as HTMLElement,
+				);
+			});
+
+			units.forEach((el) => {
+				if (el.dataset.revealSeen) return;
+				// Not shown yet (inside a collapsed list): look again after it opens.
+				if (el.offsetParent === null) return;
+				el.dataset.revealSeen = '1';
+
+				// Anything on screen, or above it (page opened part way down), stays
+				// visible. Only images below the fold are held back.
+				if (el.getBoundingClientRect().top < window.innerHeight) return;
+
+				const img = el instanceof HTMLImageElement ? el : el.querySelector('img');
+				let seen = false;
+				let loaded = !img || img.complete;
+				const check = () => {
+					if (seen && loaded) el.classList.add('reveal-in');
+				};
+				el.classList.add('reveal-wait');
+				// A control that receives keyboard focus must never be invisible.
+				el.addEventListener('focusin', () => el.classList.add('reveal-in'), { once: true });
+				if (img && !loaded) {
+					img.addEventListener('load', () => ((loaded = true), check()), { once: true });
+					// A failed image must not stay invisible.
+					img.addEventListener('error', () => ((loaded = true), check()), { once: true });
+				}
+				const io = new IntersectionObserver(
+					(entries) => {
+						if (entries.some((e) => e.isIntersecting)) {
+							seen = true;
+							io.disconnect();
+							check();
+						}
+					},
+					{ rootMargin: '0px 0px -8% 0px' },
+				);
+				io.observe(el);
+			});
+		};
+		scan();
+		document.addEventListener('reveal:refresh', scan);
+	}
+</script>
+
+<style is:global>
+	.reveal-wait {
+		opacity: 0;
+	}
+	.reveal-wait.reveal-in {
+		opacity: 1;
+		transition: opacity 1s cubic-bezier(0.25, 0.1, 0.25, 1);
+	}
+</style>

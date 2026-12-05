@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import NowPost from '../components/NowPost.astro';
+import Reveal from '../components/Reveal.astro';
+import VideoPlayers from '../components/VideoPlayers.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+
+// The home page shows the newest PAGE updates. "Load more" shows the next PAGE,
+// and so on, until the last one, where a closing line takes its place. Without
+// scripts only the first PAGE show, with a link to the full list.
+const PAGE = 10;
+const posts = (await getCollection('now', (p) => !import.meta.env.PROD || !p.data.hidden)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const more = posts.length > PAGE;
+---
+
+<Base current="home">
+	<div class="layout top-gap">
+		<h1 class="rail-label rail-label-sticky">What I’m up to</h1>
+		<div>
+			<ol class="post-list" data-feed data-page={PAGE}>
+				{posts.map((post, i) => <li hidden={i >= PAGE}><NowPost post={post} /></li>)}
+			</ol>
+			{more && (
+				<p class="more-link" data-feed-fallback>
+					<a href={url('/now/')}>All updates</a>
+				</p>
+			)}
+			{more && (
+				<button type="button" class="load-more" data-feed-more hidden>Load more</button>
+			)}
+			<p class="feed-end" data-feed-end hidden={more}>
+				<em>That’s the end of all that I have been up to. I’m glad you dug this deep into my realm of interests!</em>
+			</p>
+			<p class="visually-hidden" role="status" aria-live="polite" data-feed-status></p>
+		</div>
+	</div>
+	<Reveal />
+	<VideoPlayers />
+</Base>
+
+<script>
+	const list = document.querySelector<HTMLElement>('[data-feed]');
+	const button = document.querySelector<HTMLButtonElement>('[data-feed-more]');
+	const fallback = document.querySelector<HTMLElement>('[data-feed-fallback]');
+	const end = document.querySelector<HTMLElement>('[data-feed-end]');
+	const status = document.querySelector<HTMLElement>('[data-feed-status]');
+
+	if (list && button && end) {
+		const page = Number(list.dataset.page) || 10;
+		// With scripts on, the button replaces the plain link to the full list.
+		fallback?.setAttribute('hidden', '');
+		button.hidden = false;
+
+		button.addEventListener('click', () => {
+			const hidden = Array.from(list.querySelectorAll<HTMLLIElement>(':scope > li[hidden]'));
+			const next = hidden.slice(0, page);
+			next.forEach((li) => li.removeAttribute('hidden'));
+
+			// Keep the reader's place: move focus to the first update just added.
+			const first = next[0]?.querySelector<HTMLElement>('article');
+			if (first) {
+				first.setAttribute('tabindex', '-1');
+				first.focus({ preventScroll: true });
+			}
+			if (status) status.textContent = `${next.length} more update${next.length === 1 ? '' : 's'} loaded.`;
+
+			if (hidden.length <= page) {
+				button.hidden = true;
+				end.hidden = false;
+			}
+			// Let the image fade rule look at what was just added.
+			document.dispatchEvent(new Event('reveal:refresh'));
+		});
+	}
+</script>

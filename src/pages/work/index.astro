@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Work" current="work" description="Selected projects: AI with people in control, design at scale, and leading design teams.">
+	<div class="layout top-gap">
+		<h1 class="rail-label">Work</h1>
+		<ul class="work-list">
+			{projects.map((p) => (
+				<li class="work-item">
+					<a href={url(`/work/${p.id}/`)}>
+						<h2>{p.data.title}</h2>
+						<p>{p.data.line}</p>
+						<span class="mono">{p.data.meta}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</Base>

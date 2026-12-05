@@ -1,0 +1,21 @@
+---
+// Links in article text, update text and book covers that lead to another
+// website open in a new tab, with a hint for screen readers. Links to pages on
+// this site, and the header and footer, are left alone. Without scripts the
+// links simply open in the same tab.
+---
+
+<script>
+	const sel = '.prose a[href], .post .summary a[href], .covers a[href], .facts a[href]';
+	document.querySelectorAll<HTMLAnchorElement>(sel).forEach((a) => {
+		if (a.origin === window.location.origin || !/^https?:$/.test(a.protocol)) return;
+		a.target = '_blank';
+		a.rel = 'noopener noreferrer';
+		if (a.querySelector('.visually-hidden')) return;
+		const hint = document.createElement('span');
+		hint.className = 'visually-hidden';
+		hint.textContent = ' (opens in a new tab)';
+		a.append(hint);
+	});
+</script>
+

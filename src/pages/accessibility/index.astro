@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+
+// Keep this page true. Update it whenever the site changes in a way that touches accessibility:
+// a new kind of control, motion, embed or media, or after any audit or screen-reader testing.
+---
+
+<Base
+	title="Accessibility"
+	current="none"
+	description="What this site does so that more people can use it, and where it falls short."
+>
+	<div class="layout top-gap">
+		<h1 class="rail-label">Accessibility</h1>
+		<div class="prose">
+			<p>
+				Short version: I want everyone to be able to use this site, and it aims to meet WCAG 2.1 level AA. Here is what that
+				means in practice, and where it falls short.
+			</p>
+
+			<h2>What the site does</h2>
+			<ul>
+				<li>
+					<strong>Works with a keyboard alone.</strong> Every link and control can be reached, each shows a clear focus
+					outline, and a “Skip to content” link comes first.
+				</li>
+				<li>
+					<strong>Strong contrast.</strong> Text and controls keep their contrast in both the light and dark theme, and
+					buttons are large enough to tap.
+				</li>
+				<li>
+					<strong>Descriptions for images.</strong> Every image has a text description. Pictures that open larger close
+					with the Escape key.
+				</li>
+				<li>
+					<strong>Clear links.</strong> Links to other websites open in a new tab and say so to screen readers.
+				</li>
+				<li>
+					<strong>Respects “reduce motion”.</strong> If your device asks for less movement, animation and fades are
+					switched off or made calmer.
+				</li>
+				<li><strong>Adapts to your screen.</strong> Pages work from a phone to a wide desktop.</li>
+			</ul>
+
+			<h2>The Zen page</h2>
+			<p>
+				Zen is a wordless, moving page. Sound stays off until you switch it on, there is a Pause button, and it plays more
+				gently if your device asks for reduced motion. By its nature it is visual, so it offers little to people who can’t
+				see it.
+			</p>
+
+			<h2>Where it falls short</h2>
+			<ul>
+				<li>
+					<strong>Not independently audited.</strong> I check pages by hand with the keyboard, in both themes and at phone
+					width, and run an automated check for missing image descriptions.
+				</li>
+				<li>
+					<strong>Other people’s players and projects.</strong> Embedded YouTube videos and the interactive prototypes
+					linked from the Work pages are separate and hosted elsewhere, so they may not meet the same standard.
+				</li>
+			</ul>
+
+			<h2>Tell me if something doesn’t work</h2>
+			<p>
+				If you hit a barrier on this site, <a href={`mailto:${site.email}`}>email me</a> and I will try to fix it.
+			</p>
+
+			<p class="mono">Last reviewed 3 December 2026</p>
+		</div>
+	</div>
+</Base>

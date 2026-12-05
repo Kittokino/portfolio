@@ -1,0 +1,247 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { url, formatDate } from '../lib/url';
+import { site, sections, stickyHeader } from '../lib/site';
+import Break from '../components/MaintenanceBreak.astro';
+import Face from '../components/Face.astro';
+import Logo from '../components/Logo.astro';
+import ExternalLinks from '../components/ExternalLinks.astro';
+import { goatcounter } from '../lib/site';
+
+interface Props {
+	title?: string;
+	description?: string;
+	current?: 'work' | 'writing' | 'about' | 'zen' | 'now' | 'home' | 'none';
+	noindex?: boolean;
+	logo?: boolean;
+	maintenance?: boolean;
+}
+
+const {
+	title,
+	description = 'Supreo Mukhopadhyay, a curious kind of designer. What I am working on now, my projects and my writing.',
+	current = 'home',
+	noindex = false,
+	logo = false,
+	maintenance = false,
+} = Astro.props;
+
+// A section on a short break shows the sleeping-face panel and is kept out of search results.
+const section = current === 'work' || current === 'writing' || current === 'about' || current === 'zen' ? sections[current] : undefined;
+// maintenance is set by a single page (an essay); the section switch covers a whole section.
+const onBreak = maintenance || (!noindex && !!section?.maintenance);
+// Where the "short break" panel sends the visitor. A single page on a break (an essay) goes back to its own
+// section list, which is where they most likely came from. A whole section on a break goes to the home page.
+const sectionBack = { work: ['/work/', 'Work'], writing: ['/writing/', 'Writing'], about: ['/about/', 'About'], zen: ['/zen/', 'Zen'] } as const;
+const back = maintenance && !section?.maintenance && current in sectionBack
+	? { href: url(sectionBack[current as keyof typeof sectionBack][0]), label: `Tiptoe back to ${sectionBack[current as keyof typeof sectionBack][1]}` }
+	: { href: url('/'), label: 'Tiptoe back to the home page' };
+const pageTitle = title ? `${title} | Supreo Mukhopadhyay` : 'Supreo Mukhopadhyay';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const nowPosts = (await getCollection('now'))
+	.filter((p) => !/[\\/]_drafts[\\/]/.test(p.filePath ?? '') && !p.data.hidden)
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const updated = nowPosts[0] ? formatDate(nowPosts[0].data.date) : null;
+import sansFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="color-scheme" content="dark light" />
+		{(noindex || onBreak) && <meta name="robots" content="noindex" />}
+		<title>{pageTitle}</title>
+		<link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+		<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+		<link rel="icon" href={url('/favicon.ico')} sizes="48x48" />
+		<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+		<script is:inline>
+			try {
+				var saved = localStorage.getItem('theme');
+				if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+			} catch (e) {}
+		</script>
+		<noscript><style>.site-nav button[hidden] { display: none; }</style></noscript>
+	</head>
+	<body class={stickyHeader ? 'sticky-header' : undefined}>
+		<a class="skip" href="#main">Skip to content</a>
+
+		<header class="site-header">
+			<div class="wrap">
+				<div class="identity">
+					{logo ? <Logo /> : <Face />}
+					<a class="brand" href={url('/')} aria-label="Supreo Mukhopadhyay, home" aria-current={current === 'home' ? 'page' : undefined}>
+						<span class="brand-text">
+							<span class="brand-name">Supreo Mukhopadhyay</span>
+							<span class="brand-tag">A curious kind of designer.</span>
+						</span>
+					</a>
+				</div>
+				<nav class="site-nav" aria-label="Main">
+					<a href={url('/')} aria-current={current === 'home' ? 'page' : undefined}>Home</a>
+					{sections.work.show && <div class="menu" id="work-menu">
+						<a href={url('/work/')} aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+						<button type="button" class="menu-toggle" id="work-menu-toggle" aria-expanded="false" aria-controls="work-menu-list" aria-label="Projects" hidden>
+							<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z" /></svg>
+						</button>
+						<ul class="menu-list" id="work-menu-list" hidden>
+							{projects.map((p) => (
+								<li><a href={url(`/work/${p.id}/`)}>{p.data.menuTitle ?? p.data.title}</a></li>
+							))}
+						</ul>
+					</div>}
+					{sections.writing.show && <a href={url('/writing/')} aria-current={current === 'writing' ? 'page' : undefined}>Writing</a>}
+					{sections.about.show && <a href={url('/about/')} aria-current={current === 'about' ? 'page' : undefined}>About</a>}
+					{sections.zen.show && <a href={url('/zen/')} aria-current={current === 'zen' ? 'page' : undefined}>Zen</a>}
+					<button type="button" id="theme-toggle" class="icon-button" hidden>
+						<svg class="icon icon-to-light" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M579-381q41-41 41-99t-41-99q-41-41-99-41t-99 41q-41 41-41 99t41 99q41 41 99 41t99-41Zm-240.5 42.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-450H40v-60h160v60Zm720 0H760v-60h160v60ZM450-760v-160h60v160h-60Zm0 720v-160h60v160h-60ZM262-658l-100-97 43-44 96 100-39 41Zm494 496-98-100 41-41 99 98-42 43Zm-99-537 98-99 44 42-99 98-43-41ZM162-205l99-98 42 42-98 99-43-43Zm318-275Z" /></svg>
+						<svg class="icon icon-to-dark" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q8 0 17 .5t23 1.5q-36 32-56 79t-20 99q0 90 63 153t153 63q52 0 99-18.5t79-51.5q1 12 1.5 19.5t.5 14.5q0 150-105 255T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.67 16.5Q688.67-384 660-384q-114.69 0-195.34-80.66Q384-545.31 384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z" /></svg>
+					</button>
+				</nav>
+			</div>
+		</header>
+
+		{onBreak && <Break href={back.href} label={back.label} />}
+		<main id="main" hidden={onBreak}>
+			<div class="wrap">
+				<slot />
+				<ExternalLinks />
+			</div>
+		</main>
+
+		<footer class="site-footer">
+			<div class="wrap">
+				<ul>
+					<li><a href={`mailto:${site.email}`}>Email</a></li>
+					<li><a href={site.linkedin} rel="me noopener">LinkedIn</a></li>
+					<li><a href={site.instagram} rel="me noopener">Instagram</a></li>
+				</ul>
+				<div class="footer-meta">
+					<a href={url('/privacy/')}>Cookies and privacy</a>
+					<a href={url('/accessibility/')}>Accessibility</a>
+					{updated && <p>Last updated {updated}</p>}
+				</div>
+			</div>
+		</footer>
+
+		{stickyHeader && (
+			<script is:inline>
+				// Sticky header: hides as you scroll down, returns as you scroll up (styles: "Sticky header" in global.css).
+				(function () {
+					var header = document.querySelector('.site-header');
+					if (!header) return;
+					var last = window.scrollY;
+					function update() {
+						var y = window.scrollY;
+						document.body.classList.toggle('header-raised', y > 8);
+						var menuOpen = header.querySelector('#work-menu-toggle[aria-expanded=true]');
+						if (y <= header.offsetHeight || y < last - 4 || menuOpen) document.body.classList.remove('header-hidden');
+						else if (y > last + 4) document.body.classList.add('header-hidden');
+						if (Math.abs(y - last) > 4) last = y;
+					}
+					window.addEventListener('scroll', update, { passive: true });
+					header.addEventListener('focusin', function () {
+						document.body.classList.remove('header-hidden');
+					});
+					update();
+				})();
+			</script>
+		)}
+
+		<script is:inline>
+			(function () {
+				var root = document.documentElement;
+				var btn = document.getElementById('theme-toggle');
+				function current() {
+					return (
+						root.dataset.theme ||
+						(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+					);
+				}
+				function sync() {
+					var next = current() === 'dark' ? 'light' : 'dark';
+					btn.dataset.next = next;
+						btn.title = 'Switch to ' + next + ' theme';
+					btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+				}
+				btn.addEventListener('click', function () {
+					var next = current() === 'dark' ? 'light' : 'dark';
+					root.dataset.theme = next;
+					try {
+						localStorage.setItem('theme', next);
+					} catch (e) {}
+					sync();
+				});
+				btn.hidden = false;
+				sync();
+
+				// Work menu. Hover opens it after a short pause and closes it a moment after
+				// the pointer leaves. The chevron button does the same for touch, keyboard
+				// and screen readers. Without scripts, the Work link still goes to /work/.
+				var menu = document.getElementById('work-menu');
+				var toggle = document.getElementById('work-menu-toggle');
+				var list = document.getElementById('work-menu-list');
+				if (menu && toggle && list) {
+				var openTimer, closeTimer;
+				function isOpen() {
+					return !list.hidden;
+				}
+				function openMenu() {
+					clearTimeout(closeTimer);
+					list.hidden = false;
+					toggle.setAttribute('aria-expanded', 'true');
+				}
+				function closeMenu() {
+					clearTimeout(openTimer);
+					list.hidden = true;
+					toggle.setAttribute('aria-expanded', 'false');
+				}
+				toggle.hidden = false;
+				toggle.addEventListener('click', function () {
+					clearTimeout(openTimer);
+					isOpen() ? closeMenu() : openMenu();
+				});
+				menu.addEventListener('pointerenter', function (e) {
+					if (e.pointerType !== 'mouse') return;
+					clearTimeout(closeTimer);
+					openTimer = setTimeout(openMenu, 120);
+				});
+				menu.addEventListener('pointerleave', function (e) {
+					if (e.pointerType !== 'mouse') return;
+					clearTimeout(openTimer);
+					closeTimer = setTimeout(closeMenu, 250);
+				});
+				menu.addEventListener('focusout', function (e) {
+					if (isOpen() && !menu.contains(e.relatedTarget)) closeMenu();
+				});
+				document.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape' && isOpen()) {
+						var hadFocus = menu.contains(document.activeElement);
+						closeMenu();
+						if (hadFocus) toggle.focus();
+					}
+				});
+				document.addEventListener('click', function (e) {
+					if (isOpen() && !menu.contains(e.target)) closeMenu();
+				});
+
+				}
+
+				function openFromHash() {
+					if (!location.hash) return;
+					var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+					var d = el && el.querySelector('.post details');
+					if (d) d.open = true;
+				}
+				openFromHash();
+				window.addEventListener('hashchange', openFromHash);
+			})();
+		</script>
+		{goatcounter && <script is:inline data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>}
+	</body>
+</html>

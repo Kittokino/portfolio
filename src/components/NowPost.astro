@@ -1,0 +1,102 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/url';
+import Photo from './Photo.astro';
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+	post: CollectionEntry<'now'>;
+}
+
+const { post } = Astro.props;
+const { date, topic, summary, sample, update, photoShape, photoZoom, image, imageAlt, imageTitle, imageFocus, photos, covers, coversCredit, video } = post.data;
+const videoThumb = video ? await getImage({ src: video.image, width: 960, format: 'webp' }) : null;
+const creditDefault =
+	covers && covers.length === 1
+		? "The cover image is from the publisher's site, and links to the book there."
+		: "Cover images are from the publishers' sites, and each one links to the book there.";
+// A summary is plain text, except that [text](https://example.com) makes a link
+// to another website, which opens in a new tab. Everything else is escaped.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const linkify = (s: string) =>
+	esc(s).replace(
+		/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+		'<a href="$2" target="_blank" rel="noopener noreferrer">$1<span class="visually-hidden"> (opens in a new tab)</span></a>',
+	);
+const summaryHtml = linkify(summary);
+const updateHtml = update ? linkify(update.text) : null;
+// A post kept in the _drafts folder is a draft: it shows in the local preview only.
+const isDraft = /[\\/]_drafts[\\/]/.test(post.filePath ?? '');
+const hasBody = Boolean(post.body && post.body.trim());
+const Content = hasBody ? (await render(post)).Content : null;
+---
+
+<article class="post" id={post.id}>
+	<span class="meta mono">
+		<time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time> · {topic}{sample && ' · sample update'}{isDraft && ' · draft, local preview only'}{post.data.hidden && ' · hidden, local preview only'}
+	</span>
+	<p class="summary" set:html={summaryHtml} />
+	{image && imageAlt && <Photo image={image} alt={imageAlt} title={imageTitle} focus={imageFocus} />}
+	{photos && photos.length > 0 && (
+		<div class="photos">
+			{photos.map((ph) => <Photo image={ph.image} alt={ph.alt} title={ph.title} focus={ph.focus} square={photoShape === 'square'} zoom={photoZoom} />)}
+		</div>
+	)}
+	{video && videoThumb && (
+		<div class="video" data-youtube={video.id} data-title={video.title} data-thumb>
+			<img
+				class="video-thumb"
+				src={videoThumb.src}
+				width={videoThumb.attributes.width}
+				height={videoThumb.attributes.height}
+				alt=""
+				loading="lazy"
+				decoding="async"
+			/>
+			<a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">
+				Watch the video on YouTube<span class="visually-hidden"> (opens in a new tab)</span>
+			</a>
+		</div>
+	)}
+	{covers && covers.length > 0 && (
+		<div class="covers">
+			<ul>
+				{covers.map((c) => (
+					<li style={`--h:${c.heightIn};--a:${(c.image.width / c.image.height).toFixed(4)}`}>
+						<a href={c.href} target="_blank" rel="noopener noreferrer" title={c.title}>
+							<Image src={c.image} alt={c.alt} height={352} loading="lazy" />
+						</a>
+					</li>
+				))}
+			</ul>
+			{coversCredit !== '' && <p class="covers-credit">{coversCredit ?? creditDefault}</p>}
+		</div>
+	)}
+	{update && updateHtml && (
+		<p class="summary update">
+			<strong>Update, {formatDate(update.date)}:</strong> <Fragment set:html={updateHtml} />
+		</p>
+	)}
+	{Content && (
+		<details>
+			<summary class="more">
+				<span class="pill" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+						<g class="dots">
+							<circle cx="5" cy="12" r="2" />
+							<circle cx="12" cy="12" r="2" />
+							<circle cx="19" cy="12" r="2" />
+						</g>
+						<rect class="dash" x="4" y="10.5" width="16" height="3" rx="1.5" />
+					</svg>
+				</span>
+				<span class="visually-hidden more-text">Read more</span>
+				<span class="visually-hidden less-text">Show less</span>
+				<span class="hint hint-more" aria-hidden="true">Read more</span>
+				<span class="hint hint-less" aria-hidden="true">Show less</span>
+			</summary>
+			<div class="prose"><Content /></div>
+		</details>
+	)}
+</article>

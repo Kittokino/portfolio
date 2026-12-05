@@ -1,0 +1,134 @@
+---
+// Click to enlarge for every figure image in a case study (any <figure class="figure">). The class
+// "zoomable" is no longer needed. The image becomes a
+// button; the large version opens in the browser's own <dialog> (it traps focus, closes
+// with Escape and returns focus to the image). Without JavaScript the image stays a plain picture.
+---
+
+<script>
+	const figures = document.querySelectorAll<HTMLElement>('figure.figure');
+	if (figures.length) {
+		const dialog = document.createElement('dialog');
+		dialog.className = 'zoom-dialog';
+		dialog.innerHTML = `
+			<form method="dialog"><button class="zoom-close" aria-label="Close picture">
+				<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg>
+			</button></form>
+			<img class="zoom-img" alt="" />
+			<p class="zoom-caption"></p>`;
+		document.body.appendChild(dialog);
+		const big = dialog.querySelector<HTMLImageElement>('.zoom-img')!;
+		const cap = dialog.querySelector<HTMLElement>('.zoom-caption')!;
+		let opener: HTMLElement | null = null;
+
+		figures.forEach((fig) => {
+			const img = fig.querySelector<HTMLImageElement>('img');
+			if (!img || !img.parentElement) return;
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'zoom-trigger';
+			btn.setAttribute('aria-haspopup', 'dialog');
+			btn.setAttribute('aria-label', `View larger: ${img.alt}`);
+			img.parentElement.insertBefore(btn, img);
+			btn.appendChild(img);
+			btn.addEventListener('click', () => {
+				opener = btn;
+				big.src = img.currentSrc || img.src;
+				big.alt = img.alt;
+				big.style.maxWidth = `min(94vw, ${img.naturalWidth || 1400}px)`;
+				cap.textContent = fig.querySelector('figcaption')?.textContent ?? '';
+				cap.hidden = !cap.textContent;
+				dialog.setAttribute('aria-label', img.alt);
+				dialog.showModal();
+			});
+		});
+
+		dialog.addEventListener('click', (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+		dialog.addEventListener('close', () => opener?.focus());
+	}
+</script>
+
+<style is:global>
+	.zoom-trigger {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+	.zoom-trigger:focus-visible {
+		outline: 2px solid var(--focus-ring, currentColor);
+		outline-offset: 3px;
+	}
+	.zoom-dialog {
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		width: fit-content;
+		max-width: 96vw;
+		max-height: 96vh;
+		padding: 3.5rem 0 0;
+		border: 0;
+		background: transparent;
+		overflow: visible;
+		color: #e1e4de;
+	}
+	/* Centre the picture (and its caption) in the window, even when the caption is wider than the picture. */
+	.zoom-dialog[open] {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.zoom-dialog::backdrop {
+		background: rgb(10 14 15 / 0.85);
+	}
+	.zoom-img {
+		display: block;
+		width: auto;
+		height: auto;
+		max-height: calc(96vh - 7rem);
+		border: 0.75rem solid #fff;
+	}
+	.zoom-caption {
+		margin: var(--space-3) 0 0;
+		max-width: min(100%, 42rem);
+		text-align: center;
+		font-size: 1rem;
+	}
+	.zoom-caption[hidden] {
+		display: none;
+	}
+	.zoom-dialog form {
+		margin: 0;
+	}
+	.zoom-close {
+		position: fixed;
+		top: 0.75rem;
+		right: 0.75rem;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: #f2f4f0;
+		color: #1a2021;
+		cursor: pointer;
+	}
+	.zoom-close svg {
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: currentColor;
+	}
+	.zoom-close:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 3px;
+	}
+	body:has(dialog[open]) {
+		overflow: hidden;
+	}
+</style>

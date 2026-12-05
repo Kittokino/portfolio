@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Reveal from '../../components/Reveal.astro';
+import OpenInNew from '../../components/OpenInNew.astro';
+import ZoomImages from '../../components/ZoomImages.astro';
+import { Image } from 'astro:assets';
+import arrow from '../../assets/pointer-arrow.png';
+import { getCollection, render } from 'astro:content';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('work');
+	return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, line, meta, facts, hero, callout, demo } = entry.data;
+
+// The next project follows the same order as the Work menu and the Work page,
+// and the last one loops back to the first, so nothing needs editing by hand
+// when projects are added or reordered.
+const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const next = all[(all.findIndex((p) => p.id === entry.id) + 1) % all.length];
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, title: h.text }));
+if (demo) sections.push({ id: 'try', title: 'Try it' });
+
+// The row of facts: only the items that are given.
+const factItems = [
+	['My role', facts?.role],
+	['Team', facts?.team],
+	['When', facts?.when],
+	['Status', facts?.status],
+].filter(([, value]) => Boolean(value)) as [string, string][];
+
+// The demo address, shown without "https://" and the closing slash.
+const demoText = demo ? demo.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+
+// The link under the hero picture: hero.link if given, otherwise the demo link (unless demo.showUnderHero is false).
+const heroLink = hero?.link ?? (demo && demo.showUnderHero ? { url: demo.url, label: 'Try the interactive demo' } : null);
+
+// A name for GoatCounter's click count on links that leave for a deck, prototype or demo: link/<project>/<what>.
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const clickName = (what: string) => `link/${entry.id}/${slugify(what)}`;
+
+// The pointer arrow (design-system.md 7.8): arrow_variant_1, 40 degrees, no shadow, 8.91% of the picture's
+// width. arrowX and arrowY are where the tip lands, in percent across and down the picture. The arrow's
+// own tip is 96.7% across and 50% down its artwork, which sets the margins that put the tip on the spot.
+const arrowW = 8.91;
+const arrowRatio = 605 / 791;
+const arrowStyle =
+	hero && hero.arrowX !== undefined && hero.arrowY !== undefined
+		? `left:${hero.arrowX}%;top:${hero.arrowY}%;width:${arrowW}%;` +
+			`margin-left:-${(0.967 * arrowW).toFixed(3)}%;margin-top:-${(0.5 * arrowRatio * arrowW).toFixed(3)}%`
+		: null;
+---
+
+<Base title={title} current="work" description={line}>
+	<div class="layout top-gap">
+		<nav class="rail-nav" aria-label="On this page">
+			<p><a href={url('/work/')}>All work</a></p>
+			{sections.length > 1 && (
+				<ol>
+					{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+				</ol>
+			)}
+		</nav>
+
+		<article>
+			<header class="article-head">
+				<span class="mono">{meta}</span>
+				<h1>{title}</h1>
+				<p class="lede">{line}</p>
+			</header>
+
+			{(factItems.length > 0 || (demo && !hero)) && (
+				<dl class="facts">
+					{factItems.map(([label, value]) => (
+						<div>
+							<dt>{label}</dt>
+							<dd>{value}</dd>
+						</div>
+					))}
+					{demo && !hero && (
+						<div class="facts-wide">
+							<dt>Interactive demo:</dt>
+							<dd>
+								<a href={demo.url} data-goatcounter-click={clickName('demo')}>
+									{demoText}
+									<OpenInNew />
+								</a>
+							</dd>
+						</div>
+					)}
+				</dl>
+			)}
+
+			{hero && (
+				<figure class="pl-hero">
+					<div class={hero.aside ? "pl-frame has-aside" : "pl-frame"}>
+						<Image
+							src={hero.image}
+							alt={hero.alt}
+							widths={[640, 960, 1280]}
+							sizes="(min-width: 52rem) 54rem, 100vw"
+							format="webp"
+							quality={82}
+							loading="eager"
+						/>
+						{hero.aside && (
+								<div class="pl-aside">
+									<p class="pl-aside-meta">{hero.aside.meta}</p>
+									<blockquote class="pl-aside-quote">{hero.aside.quote}</blockquote>
+									{hero.aside.note && <p class="pl-aside-note">{hero.aside.note}</p>}
+								</div>
+							)}
+							{arrowStyle && <img class="arrow-pointer" aria-hidden="true" alt="" src={arrow.src} style={arrowStyle} />}
+					</div>
+					{(hero.caption || heroLink) && (
+						<figcaption>
+							{hero.caption}
+							{heroLink && (
+								<span class="pl-demo">
+									<a href={heroLink.url} target="_blank" rel="noopener noreferrer" data-goatcounter-click={clickName(heroLink.label)}>
+										{heroLink.label}
+										<OpenInNew />
+										<span class="visually-hidden"> (opens in a new tab)</span>
+									</a>
+								</span>
+							)}
+						</figcaption>
+					)}
+				</figure>
+			)}
+
+			{callout && <p class="callout">{callout}</p>}
+
+			<div class="article-body">
+				<div class="prose"><Content /></div>
+
+				{demo && (
+					<div class="prose pl-body">
+						<h2 id="try">Try it</h2>
+						{demo.intro && <p>{demo.intro}</p>}
+						{demo.items && demo.items.length > 0 ? (
+							<ul class="try-list">
+								{demo.items.map((item) => (
+									<li>
+										<a href={item.url} target="_blank" rel="noopener noreferrer" data-goatcounter-click={clickName(item.label)}>
+											{item.label}
+											<OpenInNew />
+											<span class="visually-hidden"> (opens in a new tab)</span>
+										</a>
+										<span class="try-item-text">{item.text}</span>
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="try-link">
+								<a href={demo.url} data-goatcounter-click={clickName('demo')}>
+									Open the interactive demo
+									<OpenInNew />
+								</a>
+							</p>
+						)}
+						<p class="try-note">{demo.note}</p>
+					</div>
+				)}
+			</div>
+
+			<footer class="next-project">
+				<p><strong>Next project:</strong> <a href={url(`/work/${next.id}/`)}>{next.data.title}</a></p>
+			</footer>
+		</article>
+	</div>
+	<Reveal />
+</Base>
+<ZoomImages />
+
+<script>
+	// Marks the section being read in the left rail: the last heading that has scrolled past a line near the top of
+	// the window. At the very bottom of the page the last section counts, as a short last section never reaches the line.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail-nav ol a')];
+	const heads = links
+		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+		.filter((h): h is HTMLElement => !!h);
+	if (links.length && heads.length === links.length) {
+		const update = () => {
+			const line = window.innerHeight * 0.3;
+			let active = -1;
+			heads.forEach((h, i) => {
+				if (h.getBoundingClientRect().top <= line) active = i;
+			});
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = heads.length - 1;
+			links.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+		};
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		update();
+	}
+</script>

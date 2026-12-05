@@ -1,0 +1,21 @@
+---
+// Experiment: the persimmon logo in place of the face, shown on the preview page only.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-persimmon.png';
+---
+
+<span class="logo-mark" aria-hidden="true">
+	<Image src={logo} alt="" height={112} width={Math.round((112 * logo.width) / logo.height)} loading="eager" />
+</span>
+
+<style is:global>
+	.logo-mark {
+		display: inline-flex;
+		flex: none;
+		height: 3.5rem;
+	}
+	.logo-mark img {
+		height: 100%;
+		width: auto;
+	}
+</style>
