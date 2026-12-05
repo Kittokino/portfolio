@@ -59,6 +59,7 @@ review.push('alt text: read every alt text before the site goes public (run npm 
 // Section switches in src/lib/site.ts
 {
 	const siteText = readFileSync(join(root, 'src', 'lib', 'site.ts'), 'utf8');
+	if (/export const hideFromSearch = true;/.test(siteText)) review.push('src/lib/site.ts: hideFromSearch is true, so every page tells search engines not to list the site; set it to false at launch');
 	for (const name of ['work', 'writing', 'about', 'zen']) {
 		const m = siteText.match(new RegExp(name + String.raw`:\s*\{\s*show:\s*(true|false),\s*maintenance:\s*(true|false)`));
 		if (!m) { review.push('src/lib/site.ts: could not read the switch for ' + name); continue; }

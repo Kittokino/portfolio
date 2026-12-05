@@ -31,6 +31,10 @@ export const sections = {
 // true = on, false = off (the header then scrolls away with the page, as before). Nothing else depends on it.
 export const stickyHeader = true;
 
+// Keep the whole site out of search engines (adds <meta name="robots" content="noindex"> to every page). true while Supreo is testing
+// the live site; set it to false at launch so Google can list it. It does not hide the pages from anyone who has the link.
+export const hideFromSearch = true;
+
 // Visitor counts with GoatCounter (https://www.goatcounter.com): no cookies, no personal profile. Put the site code here
 // (kittokino means kittokino.goatcounter.com). Leave it as an empty string to switch counting off. If this is changed or
 // switched off, update the page "Cookies and privacy" too (src/pages/privacy/index.astro).

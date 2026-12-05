@@ -7,7 +7,7 @@ import Break from '../components/MaintenanceBreak.astro';
 import Face from '../components/Face.astro';
 import Logo from '../components/Logo.astro';
 import ExternalLinks from '../components/ExternalLinks.astro';
-import { goatcounter } from '../lib/site';
+import { goatcounter, hideFromSearch } from '../lib/site';
 
 interface Props {
 	title?: string;
@@ -54,7 +54,7 @@ import sansFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atki
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<meta name="color-scheme" content="dark light" />
-		{(noindex || onBreak) && <meta name="robots" content="noindex" />}
+		{(noindex || onBreak || hideFromSearch) && <meta name="robots" content="noindex" />}
 		<title>{pageTitle}</title>
 		<link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
