@@ -6,6 +6,7 @@
 
 date: 2026-12-01            # the date shown on the post: YYYY-MM-DD
 topic: Reading              # one or two words, for example Reading, Travel, Music, Watching, Work
+category: Culture           # the group for the Home filter: Travel, Culture, Hobbies, Design or Sundries (left out = Sundries)
 summary: One or two plain sentences, within 45 words or 280 characters. Anything longer goes below the second line of dashes (the Read more text). You can link a name like [this](https://example.com). Use this only for something worth a link, and only once per name.
 
 # ---- OPTIONAL: ONE photo ------------------------------------------------------------

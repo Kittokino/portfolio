@@ -8,6 +8,13 @@ import Face from '../components/Face.astro';
 import Logo from '../components/Logo.astro';
 import ExternalLinks from '../components/ExternalLinks.astro';
 import { goatcounter, hideFromSearch } from '../lib/site';
+import { readFileSync } from 'node:fs';
+
+// On this computer only (the dev server), the tab icon is light blue so it can be told apart from the live site's mustard one.
+// The published build never takes this branch, so nothing of it ships.
+const devFavicon = import.meta.env.DEV
+	? 'data:image/svg+xml,' + encodeURIComponent(readFileSync('public/favicon.svg', 'utf8').replace('#e0ae3a', '#8ec9f2'))
+	: '';
 
 interface Props {
 	title?: string;
@@ -57,9 +64,15 @@ import sansFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atki
 		{(noindex || onBreak || hideFromSearch) && <meta name="robots" content="noindex" />}
 		<title>{pageTitle}</title>
 		<link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
-		<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-		<link rel="icon" href={url('/favicon.ico')} sizes="48x48" />
-		<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+		{devFavicon ? (
+			<link rel="icon" href={devFavicon} type="image/svg+xml" />
+		) : (
+			<>
+				<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+				<link rel="icon" href={url('/favicon.ico')} sizes="48x48" />
+				<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+			</>
+		)}
 		<script is:inline>
 			try {
 				var saved = localStorage.getItem('theme');

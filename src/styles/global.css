@@ -383,6 +383,7 @@ body.sticky-header.header-hidden .site-header {
    every page, whatever size the first line is. Browsers without text-box
    support ignore this and fall back to ordinary box alignment. */
 .layout > .rail-label,
+.layout > .rail-stack > .rail-label,
 .layout > :nth-child(2),
 .layout > :nth-child(2) :first-child {
 	text-box-trim: trim-start;
@@ -1099,6 +1100,107 @@ time {
 }
 .feed-end[hidden] {
 	display: none;
+}
+/* The category filter beside the Home feed (a stack under the "What I'm up to" label). On phones it sits above the feed as a wrapped row. */
+.rail-stack {
+	display: grid;
+	gap: var(--space-6);
+	align-content: start;
+}
+.filter[hidden],
+.filter-status[hidden] {
+	display: none;
+}
+.filter-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+	margin-bottom: var(--space-2);
+}
+.filter-title {
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	color: var(--muted);
+}
+.filter-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-6);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 52rem) {
+	.filter-list {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+/* A quiet text list, like the menu: plain words, the count in muted grey, and the chosen one bold with the menu's mustard underline. */
+.filter-chip {
+	min-height: 2rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 0.9375rem;
+	cursor: pointer;
+}
+.filter-chip .count {
+	color: var(--muted);
+}
+.filter-chip:hover {
+	color: var(--link);
+}
+.filter-chip[aria-pressed='true'] {
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.35em;
+}
+.filter-chip:focus-visible,
+.filter-clear:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 3px;
+}
+/* "Reset" (above the feed, while a filter is on) is a button that looks like an inline link (role A). */
+.filter-clear {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--link);
+	font: inherit;
+	font-size: 0.9375rem;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+.filter-clear:hover {
+	text-decoration-thickness: 2px;
+}
+.filter-status {
+	margin: 0 0 var(--space-6);
+	font-size: 0.9375rem;
+	color: var(--muted);
+}
+/* Beside the filter, the first post sits on the same baseline as "Categories" and "Reset" (measured: the post's small date line sits 4px high without this).
+   Only when a filter is on, so the unfiltered feed does not move. */
+@media (min-width: 52rem) {
+	.filter-status {
+		margin-bottom: calc(var(--space-6) + 0.25rem);
+	}
+}
+.filter-status strong {
+	color: var(--text);
+	font-weight: 600;
+}
+.filter-clear {
+	margin-left: var(--space-2);
 }
 .year {
 	font-size: 0.9375rem;

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { CATEGORIES } from './lib/categories';
 
 // Short dated updates: what Supreo is up to. One Markdown file each.
 // The body is optional and, when present, expands in place under "Read more".
@@ -22,6 +23,8 @@ const now = defineCollection({
 			.object({
 				date: z.coerce.date(),
 				topic: z.string(),
+				// The broad group the filter on the Home page uses (see lib/categories.ts). Left out, a post is filed under Sundries.
+				category: z.enum(CATEGORIES).default('Sundries'),
 				summary: z.string(),
 				sample: z.boolean().default(false),
 				// An optional dated update shown under the summary (same [text](https://...) links as the summary).

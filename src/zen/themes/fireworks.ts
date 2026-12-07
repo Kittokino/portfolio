@@ -1423,7 +1423,7 @@ for (let hue = 0; hue < 16; hue++) {
 		x: number;
 		y: number;
 		z: number; // how near it is: about 0.35 (far, small, slow) to 1.2 (near, big)
-		kind: number; // 0 round, 1 Diwali
+		kind: number; // 0 round (Moon Ball), 1 Diwali (Akash Kandil), 2 sky (Khom Loi)
 		tint: number;
 		phase: number;
 		age: number;
@@ -1493,7 +1493,7 @@ const live = lanterns.filter((l) => !l.leaving && !l.release);
 				const r = Math.random(); // half round, a third sky lanterns, the rest Diwali lanterns
 				return r < 0.5 ? 0 : r < 0.82 ? 2 : 1;
 			})(),
-			tint: Math.floor(Math.random() * 4),
+			tint: Math.floor(Math.random() * 12), // (12, so that the round lanterns and the Akash Kandil, which use it modulo 3, each get every colour equally often)
 			phase: Math.random() * 6.28,
 			age: 0,
 			leaving: false,
@@ -1699,11 +1699,11 @@ releaseQueue = [];
 			let bd = Infinity;
 			for (const l of lanterns) {
 				const r = 46 * unit * l.z;
-				const reach = (l.kind === 2 ? 1.35 : l.kind === 1 ? 1.2 : 1.1) * r;
+				const reach = (l.kind === 2 ? 1.35 : l.kind === 1 ? 1.5 : 1.1) * r;
 				const d = Math.hypot(x - l.x, y - l.y);
 				if (d < reach && d < bd) {
 					bd = d;
-					best = l.kind === 0 ? 'Moon Ball' : l.kind === 1 ? 'Akash Kandil' : 'Cloud Hat';
+					best = l.kind === 0 ? 'Moon Ball' : l.kind === 1 ? 'Akash Kandil' : 'Khom Loi';
 				}
 			}
 			if (best) return best;

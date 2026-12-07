@@ -12,27 +12,37 @@ export interface LanternLook {
 	glow: string; // r, g, b of the glow
 }
 
-/** Four warm colourings for the round lantern. */
+/** Three warm colourings for the round lantern (the Moon Ball): golden amber, orange, pale golden yellow (a fourth, coral pink, was dropped on 7 Dec 2026, at Supreo's word: not too many colours). */
 export const LANTERN_LOOKS: LanternLook[] = [
 	{ paper: ['#fff0b8', '#ffb347', '#e2682b'], rim: '#a94a1f', glow: '255, 170, 70' },
 	{ paper: ['#ffe2b0', '#ff9a52', '#d8532f'], rim: '#9a3a22', glow: '255, 140, 70' },
 	{ paper: ['#fff4c4', '#ffcf5c', '#e8902e'], rim: '#a8661f', glow: '255, 195, 80' },
-	{ paper: ['#ffe0c8', '#ff8f7a', '#d4505a'], rim: '#8f3a46', glow: '255, 135, 110' },
 ];
 const GREY_LOOK: LanternLook = { paper: ['#fffaf0', '#e6e0d4', '#a9a496'], rim: '#76726a', glow: '255, 240, 215' };
 
-/** The panel colours of the Diwali lantern: warm, with a leaf green and a deep blue for contrast, as in the real ones. */
-const KANDIL: string[][] = [
-	['#ff8a3d', '#ff5a5f', '#ffc23d', '#3dd6a0'],
-	['#ff5a8a', '#ffb13d', '#6c8cff', '#ff7a3d'],
-	['#ffc23d', '#ff7a3d', '#d94fa0', '#4fd1c5'],
-	['#ff6b6b', '#ffd14d', '#4fd1c5', '#ff9a3d'],
+/**
+ * The colourways of the Akash Kandil (kind 1, new design of 7 Dec 2026): a, b the two diamonds, tri the paler shade of the two triangles
+ * between them (they are translucent, so the flame shows through), warm and cool the stripes of the cap and the collar, and the
+ * four frills. Three are kept (7 Dec 2026, Supreo: not too many colours): his yellow and orange drawing, pink and gold, and teal and lime. Each lantern takes one at random as it is made.
+ */
+interface Kandil2Colours {
+	a: string;
+	b: string;
+	tri: string;
+	warm: string;
+	cool: string;
+	frills: [string, string, string, string];
+}
+export const KANDIL2: Kandil2Colours[] = [
+	{ a: '#fd7e0b', b: '#fdcc09', tri: '#fff1cf', warm: '#fd7e0b', cool: '#8fd3ec', frills: ['#f03c2e', '#fd9416', '#fece0b', '#6fc4e3'] },
+	{ a: '#ee3b83', b: '#ffb81f', tri: '#ffe3ef', warm: '#ffb81f', cool: '#7fd8d0', frills: ['#ee3b83', '#ff8a3d', '#ffd23d', '#59c9c0'] },
+	{ a: '#12b3a0', b: '#b9e21f', tri: '#e4fff1', warm: '#b9e21f', cool: '#ff9a3d', frills: ['#12b3a0', '#b9e21f', '#ffd23d', '#ff7a3d'] },
 ];
-const KANDIL_GREY = ['#f2ece0', '#cfc9bc', '#e4ded2', '#b9b4a8'];
+const KANDIL2_GREY: Kandil2Colours = { a: '#e8e2d6', b: '#cfc9bc', tri: '#f5f0e6', warm: '#d9d3c6', cool: '#bdb7ab', frills: ['#cfc9bc', '#e4ded2', '#b9b4a8', '#d9d3c6'] };
 
 export const lanternGlow = (kind: number, tint: number, colourful: boolean): string => {
 	if (!colourful) return GREY_LOOK.glow;
-	return kind === 1 ? '255, 170, 80' : kind === 2 ? '255, 155, 60' : LANTERN_LOOKS[tint % LANTERN_LOOKS.length].glow;
+	return kind === 1 ? '255, 175, 90' : kind === 2 ? '255, 155, 60' : LANTERN_LOOKS[tint % LANTERN_LOOKS.length].glow;
 };
 
 const dark = (hex: string, k = 0.75): string => {
@@ -48,7 +58,7 @@ export const skyMirror = (phase: number): boolean => {
 };
 
 /**
- * Draws one lantern. kind: 0 round, 1 Diwali. flick 0 to 1: how bright the flame is this moment (it changes gently). t is the
+ * Draws one lantern. kind: 0 round (the Moon Ball), 1 the Diwali lantern (the Akash Kandil, new design of 7 Dec 2026), 2 the sky lantern (Khom Loi). flick 0 to 1: how bright the flame is this moment (it changes gently). t is the
  * time (the streamers sway), phase differs per lantern. detail 0 to 1: how much of the small detail to draw (ribs, stitching).
  */
 export function drawLantern(ctx: CanvasRenderingContext2D, kind: number, tint: number, flick: number, t: number, phase: number, colourful: boolean, detail: number): void {
@@ -247,89 +257,119 @@ const mirror = skyMirror(phase);
 		ctx.globalAlpha = 1;
 		ctx.restore();
 	} else {
-		// the Diwali lantern (akash kandil): a diamond of four lit panels, a finial on top, and a tail of streamers
-		const cols = colourful ? KANDIL[tint % KANDIL.length] : KANDIL_GREY;
+		// the Akash Kandil (new design, 7 Dec 2026, replacing the first one, which is kept in the private lantern lab page only), traced from Supreo's clean drawing: a striped cap and collar, a hexagon of two diamonds with
+		// two paler triangles between them, a thick red frame, and four paper frills that sway. The panels are translucent, so the flame
+		// flickers through them (and a lantern behind shows through a lantern in front). Origin: the middle of the hexagon; the
+		// hexagon is 2 wide; the whole is drawn at 0.9 so that it weighs about the same as the other kinds.
+		const P = colourful ? KANDIL2[tint % KANDIL2.length] : KANDIL2_GREY;
 		const k = 0.68 + 0.32 * flick;
-		const W = 0.95;
-		const T = -1.0;
-		const B = 0.95;
-		// the streamers first (they hang behind the body), swaying
-		const sw = (i: number) => Math.sin(t * 1.3 + phase + i * 1.7);
-		for (let i = -1; i <= 1; i++) {
-			const x0 = i * 0.32;
-			ctx.beginPath();
-			ctx.moveTo(x0 - 0.07, B - 0.05);
-			ctx.bezierCurveTo(x0 + sw(i) * 0.25 - 0.07, B + 0.5, x0 - sw(i + 1) * 0.25 - 0.07, B + 1.0, x0 + sw(i + 2) * 0.3 - 0.06, B + 1.6 - Math.abs(i) * 0.25);
-			ctx.lineTo(x0 + sw(i + 2) * 0.3 + 0.06, B + 1.6 - Math.abs(i) * 0.25);
-			ctx.bezierCurveTo(x0 - sw(i + 1) * 0.25 + 0.07, B + 1.0, x0 + sw(i) * 0.25 + 0.07, B + 0.5, x0 + 0.07, B - 0.05);
-			ctx.closePath();
-			ctx.globalAlpha = 0.9 * k;
-			ctx.fillStyle = cols[(i + 2) % 4];
-			ctx.fill();
-			ctx.globalAlpha = 1;
-		}
-		// the four panels meet in the middle
-		const pts: [number, number][] = [[0, T], [W, 0], [0, B], [-W, 0]];
-		const mid: [number, number] = [0, (T + B) / 2 - 0.02];
-		for (let i = 0; i < 4; i++) {
-			const a = pts[i];
-			const b = pts[(i + 1) % 4];
-			ctx.beginPath();
-			ctx.moveTo(a[0], a[1]);
-			ctx.lineTo(b[0], b[1]);
-			ctx.lineTo(mid[0], mid[1]);
-			ctx.closePath();
-			const pg = ctx.createRadialGradient(mid[0], mid[1], 0.02, mid[0], mid[1], 0.95);
-			pg.addColorStop(0, '#fff6d8');
-			pg.addColorStop(0.35, cols[i]);
-			pg.addColorStop(1, dark(colourful ? cols[i] : '#d0cabd', 0.78));
-			ctx.globalAlpha = 0.96 * k;
-			ctx.fillStyle = pg;
-			ctx.fill();
-			ctx.globalAlpha = 1;
-		}
-		// the frame: the outline and the cross-ribs, in a darker tone
-		ctx.strokeStyle = colourful ? 'rgba(90, 35, 20, 0.65)' : 'rgba(80, 76, 70, 0.7)';
-		ctx.lineWidth = line;
+		const RED = colourful ? '#e3231b' : '#8a857b';
+		ctx.save();
+		ctx.scale(0.9, 0.9);
 		ctx.lineJoin = 'round';
-		ctx.beginPath();
-		for (let i = 0; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-		ctx.closePath();
-		ctx.stroke();
-		ctx.lineWidth = 0.035;
-		ctx.beginPath();
-		ctx.moveTo(0, T);
-		ctx.lineTo(0, B);
-		ctx.moveTo(-W, 0);
-		ctx.lineTo(W, 0);
-		ctx.stroke();
-		if (detail > 0.35) {
-			ctx.lineWidth = 0.022;
+		// the frills first (they hang behind the collar): paper ribbons cut square at the bottom, swaying like the streamers of the first
+		// Diwali lantern (Supreo liked that sway, 7 Dec 2026): a curve whose two middle points and whose end swing from side to side
+		const sw = (i: number) => Math.sin(t * 1.3 + phase + i * 1.7);
+		const frill = (cx: number, len: number, bend: number, col: string, i: number) => {
+			const hw = 0.085;
+			const y0 = 1.1;
+			const c1x = cx + sw(i) * 0.3;
+			const c2x = cx + bend * 0.5 - sw(i + 1) * 0.3;
+			const ex = cx + bend + sw(i + 2) * 0.34;
+			const at = (u: number): [number, number] => {
+				const v = 1 - u;
+				return [v * v * v * cx + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u * u * u * ex, y0 + len * (3 * v * v * u * 0.3 + 3 * v * u * u * 0.65 + u * u * u)];
+			};
+			const n = 14;
 			ctx.beginPath();
-			ctx.moveTo(-W * 0.5, T * 0.5);
-			ctx.lineTo(W * 0.5, T * 0.5);
-			ctx.moveTo(-W * 0.5, B * 0.5);
-			ctx.lineTo(W * 0.5, B * 0.5);
+			for (let j = 0; j <= n; j++) {
+				const [x, y] = at(j / n);
+				if (j) ctx.lineTo(x - hw, y);
+				else ctx.moveTo(x - hw, y);
+			}
+			for (let j = n; j >= 0; j--) {
+				const [x, y] = at(j / n);
+				ctx.lineTo(x + hw, y);
+			}
+			ctx.closePath();
+			ctx.fillStyle = col;
+			ctx.globalAlpha = 0.88 * k + 0.06;
+			ctx.fill();
+			ctx.globalAlpha = 1;
+		};
+		frill(-0.45, 2.1, -0.22, P.frills[0], 0);
+		frill(-0.165, 2.13, -0.08, P.frills[1], 1);
+		frill(0.12, 2.26, 0, P.frills[2], 2);
+		frill(0.405, 2.08, 0.22, P.frills[3], 3);
+		// the translucent panels
+		const hx = 0.59;
+		const topY = -0.7;
+		const botY = 0.71;
+		const poly = (pts: [number, number][], col: string, alpha: number) => {
+			ctx.beginPath();
+			pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+			ctx.closePath();
+			ctx.fillStyle = col;
+			ctx.globalAlpha = alpha;
+			ctx.fill();
+			ctx.globalAlpha = 1;
+		};
+		poly([[-hx, topY], [0, 0], [-hx, botY], [-1, 0]], P.a, 0.58 + 0.2 * k);
+		poly([[hx, topY], [0, 0], [hx, botY], [1, 0]], P.b, 0.58 + 0.2 * k);
+		poly([[-hx, topY], [hx, topY], [0, 0]], P.tri, 0.4 + 0.3 * k);
+		poly([[-hx, botY], [hx, botY], [0, 0]], P.tri, 0.4 + 0.3 * k);
+		// the frame (slimmer, 7 Dec 2026, at Supreo's word): the six sides of the hexagon alternate red and the dark brown of the first
+		// Diwali lantern; inside, only the two diagonals (a slim red cross), so the outline is one line, not two
+		const BROWN = colourful ? '#5a2314' : '#5f5b53';
+		const hexPts: [number, number][] = [[-hx, topY], [hx, topY], [1, 0], [hx, botY], [-hx, botY], [-1, 0]];
+		ctx.lineCap = 'round';
+		ctx.globalAlpha = 0.95;
+		ctx.lineWidth = 0.034;
+		for (let i = 0; i < 6; i++) {
+			const p = hexPts[i];
+			const q = hexPts[(i + 1) % 6];
+			ctx.strokeStyle = i % 2 === 0 ? RED : BROWN;
+			ctx.beginPath();
+			ctx.moveTo(p[0], p[1]);
+			ctx.lineTo(q[0], q[1]);
 			ctx.stroke();
 		}
-		// the finial on top
-		ctx.fillStyle = colourful ? '#ffd45a' : '#f2ece0';
-		ctx.strokeStyle = colourful ? '#a8661f' : '#76726a';
-		ctx.lineWidth = 0.04;
+		ctx.strokeStyle = RED;
+		ctx.lineWidth = 0.03;
 		ctx.beginPath();
-		ctx.arc(0, T - 0.11, 0.1, 0, tau);
-		ctx.fill();
+		ctx.moveTo(-hx, topY);
+		ctx.lineTo(hx, botY);
+		ctx.moveTo(hx, topY);
+		ctx.lineTo(-hx, botY);
 		ctx.stroke();
-		// the light inside: a bright warm point in the middle
+		ctx.lineCap = 'butt';
+		ctx.globalAlpha = 1;
+		// the cap and the collar: a red frame round two stripes each
+		const band = (y0: number, y1: number, stripes: [number, number, string][]) => {
+			ctx.fillStyle = RED;
+			ctx.globalAlpha = 0.96;
+			ctx.fillRect(-hx, y0, 2 * hx, y1 - y0);
+			for (const [ya, yb, col] of stripes) {
+				ctx.fillStyle = col;
+				ctx.globalAlpha = 0.9 * k + 0.08;
+				ctx.fillRect(-hx + 0.055, ya, 2 * hx - 0.11, yb - ya);
+			}
+			ctx.globalAlpha = 1;
+		};
+		band(-1.108, topY, [[-1.049, -0.917, P.warm], [-0.879, -0.76, P.cool]]);
+		band(0.712, 1.132, [[0.774, 0.889, P.cool], [0.93, 1.076, P.warm]]);
+		// the flame inside, seen through the panels, and a warm light round it
+		flame(0, 0.42, 1.15, k);
 		ctx.save();
 		ctx.globalCompositeOperation = 'lighter';
-		const fg = ctx.createRadialGradient(mid[0], mid[1], 0, mid[0], mid[1], 0.7);
-		fg.addColorStop(0, `rgba(255, 248, 215, ${0.75 * k})`);
-		fg.addColorStop(1, 'rgba(255, 190, 90, 0)');
-		ctx.fillStyle = fg;
+		const lg = ctx.createRadialGradient(0, 0.1, 0, 0, 0.1, 0.95);
+		lg.addColorStop(0, `rgba(255, 244, 205, ${0.62 * k})`);
+		lg.addColorStop(1, 'rgba(255, 175, 90, 0)');
+		ctx.fillStyle = lg;
 		ctx.beginPath();
-		ctx.arc(mid[0], mid[1], 0.7, 0, tau);
+		ctx.arc(0, 0.1, 0.95, 0, tau);
 		ctx.fill();
+		ctx.restore();
 		ctx.restore();
 	}
 }

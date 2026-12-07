@@ -1,6 +1,7 @@
 ---
 date: 2026-11-27
 topic: Music
+category: Culture
 summary: Today Peter Gabriel releases 'Sacrament', the final track from his [latest album o\i](https://petergabriel.com/news/oi-is-released-today/), which seems to have arrived one full moon in advance. Fingers crossed that he announces a tour! 🤞
 covers:
   - image: ./images/covers/peter-gabriel-oi.jpg

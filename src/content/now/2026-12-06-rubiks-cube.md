@@ -1,6 +1,7 @@
 ---
 date: 2026-12-06
 topic: Puzzles
+category: Hobbies
 summary: Let me raise a toast with the [Rubik's Cube](https://en.wikipedia.org/wiki/Rubik's_Cube), which I finally solved unaided by any instructional video. This is the third time this week that I managed to pull it off, so I can now claim that I have memorised the moves.
 image: ./images/rubiks-cube.jpg
 imageAlt: A hand holds a Rubik's Cube up against a plain pale wall, showing its blue, red and yellow faces.
