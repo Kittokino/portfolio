@@ -227,6 +227,8 @@ const full = await getImage({ src: image, width: Math.min(1800, image.width), fo
 	.photo-stage {
 		position: relative;
 		width: fit-content;
+		/* Centred in the window. The caption below can be wider than a small photo (a reduced --photo-zoom, or a long title on a phone), and then the photo must not hug the left edge. */
+		margin-inline: auto;
 		--photo-border: 0.75rem;
 	}
 	.photo-stage > img {
