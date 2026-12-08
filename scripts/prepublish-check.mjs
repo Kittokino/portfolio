@@ -54,6 +54,45 @@ for (const f of files) {
 	if (!isDraft && text.includes('<!--')) review.push(`${where}: contains an HTML note comment that would ship in the page source`);
 }
 
+// Photos taken on a phone carry hidden data (where and when they were taken, the phone model). The site's served copies never
+// do, but the original files in this folder are pushed to GitHub, so a location in one would be public.
+{
+	const exifOf = (buf) => {
+		// Walk the JPEG segments to the Exif block (APP1), then read the tag numbers in its first directory.
+		if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+		let p = 2;
+		while (p + 4 < buf.length && buf[p] === 0xff) {
+			const marker = buf[p + 1];
+			const len = buf.readUInt16BE(p + 2);
+			if (marker === 0xe1 && buf.toString('latin1', p + 4, p + 8) === 'Exif') return buf.subarray(p + 10, p + 2 + len);
+			if (marker === 0xda) break;
+			p += 2 + len;
+		}
+		return null;
+	};
+	const tags = (t) => {
+		const le = t.toString('latin1', 0, 2) === 'II';
+		const r16 = (o) => (le ? t.readUInt16LE(o) : t.readUInt16BE(o));
+		const r32 = (o) => (le ? t.readUInt32LE(o) : t.readUInt32BE(o));
+		const ifd = r32(4);
+		const n = r16(ifd);
+		const found = new Set();
+		for (let i = 0; i < n; i++) found.add(r16(ifd + 2 + i * 12));
+		return found;
+	};
+	for (const f of [...walk(join(root, 'src')), ...walk(join(root, 'public'))].filter((f) => /.jpe?g$/i.test(f))) {
+		try {
+			const ex = exifOf(readFileSync(f));
+			if (!ex) continue;
+			const t = tags(ex);
+			if (t.has(0x8825)) blocking.push(rel(f) + ': contains GPS location data; strip it before pushing (re-save the photo without metadata)');
+			else if (t.has(0x010f) || t.has(0x0110)) review.push(rel(f) + ': contains hidden camera data (phone model); consider stripping it');
+		} catch {
+			review.push(rel(f) + ': could not read its hidden data; check it by hand');
+		}
+	}
+}
+
 review.push('alt text: read every alt text before the site goes public (run npm run check:alt for the full list; it flags the ones that need a second look)');
 
 // Section switches in src/lib/site.ts

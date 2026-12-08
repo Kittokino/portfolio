@@ -18,9 +18,13 @@ interface Props {
 	square?: boolean;
 	// How large the enlarged photo opens, from 0.2 to 1. Default 1.
 	zoom?: number;
+	// A hand-drawn doodle over the enlarged photo only, placed at "left% top% width%" of the picture.
+	doodle?: 'crown';
+	doodleAt?: string;
 }
 
-const { image, alt, title, focus = '50% 50%', square = false, zoom = 1 } = Astro.props;
+const { image, alt, title, focus = '50% 50%', square = false, zoom = 1, doodle, doodleAt = '16.5% 10% 14%' } = Astro.props;
+const [dx, dy, dw] = doodleAt.split(' ');
 const thumb = await getImage({ src: image, width: 640, format: 'webp' });
 // Never ask for more width than the picture has (that only blurs it). Flat graphics (png) stay lossless so their edges stay sharp.
 const full = await getImage({ src: image, width: Math.min(1800, image.width), format: image.format === 'png' ? 'png' : 'webp' });
@@ -40,6 +44,45 @@ const full = await getImage({ src: image, width: Math.min(1800, image.width), fo
 		</form>
 		<div class="photo-stage">
 			<img src={full.src} width={full.attributes.width} height={full.attributes.height} alt={alt} loading="lazy" decoding="async" />
+			{doodle === 'crown' && (
+				<div class="photo-doodle" aria-hidden="true">
+					<svg class="crown" viewBox="0 0 100 80" style={`left:${dx};top:${dy};width:${dw}`} focusable="false">
+						<g class="crown-frame f1">
+							<path d="M9 66 L5 25" stroke-width="3.5" />
+							<path d="M5 25 L29 45" stroke-width="2.2" />
+							<path d="M29 45 L50 15" stroke-width="3.1" />
+							<path d="M50 15 L71 45" stroke-width="2" />
+							<path d="M71 45 L95 24" stroke-width="3.3" />
+							<path d="M95 24 L91 66" stroke-width="2.4" />
+							<path d="M91 66 L9 66" stroke-width="3.7" />
+							<path d="M9 57 Q50 60 91 57" stroke-width="1.8" />
+							<circle cx="5" cy="21" r="3.6" stroke-width="3" /><circle cx="50" cy="11" r="3.6" stroke-width="3" /><circle cx="95" cy="20" r="3.6" stroke-width="3" />
+						</g>
+						<g class="crown-frame f2">
+							<path d="M11 64 L7 23" stroke-width="3.2" />
+							<path d="M7 23 L31 43" stroke-width="2.5" />
+							<path d="M31 43 L49 13" stroke-width="2.7" />
+							<path d="M49 13 L69 47" stroke-width="2.3" />
+							<path d="M69 47 L93 26" stroke-width="3.5" />
+							<path d="M93 26 L89 68" stroke-width="2.1" />
+							<path d="M89 68 L11 64" stroke-width="3.4" />
+							<path d="M11 58 Q50 55 89 58" stroke-width="2.1" />
+							<circle cx="7" cy="23" r="3.6" stroke-width="2.4" /><circle cx="48" cy="9" r="3.6" stroke-width="2.4" /><circle cx="93" cy="22" r="3.6" stroke-width="2.4" />
+						</g>
+						<g class="crown-frame f3">
+							<path d="M7 67 L3 27" stroke-width="3.7" />
+							<path d="M3 27 L27 47" stroke-width="2" />
+							<path d="M27 47 L52 17" stroke-width="3.3" />
+							<path d="M52 17 L73 43" stroke-width="1.9" />
+							<path d="M73 43 L97 22" stroke-width="3" />
+							<path d="M97 22 L93 64" stroke-width="2.6" />
+							<path d="M93 64 L7 67" stroke-width="3.2" />
+							<path d="M7 55 Q50 58 93 55" stroke-width="1.7" />
+							<circle cx="3" cy="20" r="3.6" stroke-width="2.8" /><circle cx="52" cy="13" r="3.6" stroke-width="2.8" /><circle cx="97" cy="21" r="3.6" stroke-width="2.8" />
+						</g>
+					</svg>
+				</div>
+			)}
 			<button type="button" class="photo-nav photo-prev" aria-label="Previous photo" hidden>
 				<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
 					<path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z" />
@@ -245,6 +288,51 @@ const full = await getImage({ src: image, width: Math.min(1800, image.width), fo
 	}
 	.photo-dialog form {
 		margin: 0;
+	}
+	/* A hand-drawn doodle over the enlarged photo (a crown, for now). Three slightly different traces take turns,
+	   a few times a second, so the line seems to boil. It only exists while the photo is open. It is decoration:
+	   hidden from screen readers, and still (first trace only) when the visitor asks for reduced motion. */
+	.photo-doodle {
+		position: absolute;
+		inset: var(--photo-border);
+		pointer-events: none;
+	}
+	.crown {
+		position: absolute;
+		height: auto;
+		overflow: visible;
+		transform: rotate(-14deg);
+		fill: none;
+		stroke: #26292b;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.crown-frame {
+		visibility: hidden;
+		animation: crown-boil 0.66s steps(1, end) infinite;
+	}
+	.crown-frame.f2 {
+		animation-delay: -0.44s;
+	}
+	.crown-frame.f3 {
+		animation-delay: -0.22s;
+	}
+	@keyframes crown-boil {
+		0% {
+			visibility: visible;
+		}
+		33.333% {
+			visibility: hidden;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.crown-frame {
+			animation: none;
+		}
+		.crown-frame.f1 {
+			visibility: visible;
+		}
 	}
 	.photo-close,
 	.photo-nav {

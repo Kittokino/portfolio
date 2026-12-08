@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { date, topic, summary, sample, update, photoShape, photoZoom, image, imageAlt, imageTitle, imageFocus, photos, covers, coversCredit, video } = post.data;
+const { date, topic, summary, sample, update, photoShape, photoZoom, image, imageAlt, imageTitle, imageFocus, imageDoodle, imageDoodleAt, photos, covers, coversCredit, video } = post.data;
 const videoThumb = video ? await getImage({ src: video.image, width: 960, format: 'webp' }) : null;
 const creditDefault =
 	covers && covers.length === 1
@@ -37,7 +37,7 @@ const Content = hasBody ? (await render(post)).Content : null;
 		<time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time> · {topic}{sample && ' · sample update'}{isDraft && ' · draft, local preview only'}{post.data.hidden && ' · hidden, local preview only'}
 	</span>
 	<p class="summary" set:html={summaryHtml} />
-	{image && imageAlt && <Photo image={image} alt={imageAlt} title={imageTitle} focus={imageFocus} />}
+	{image && imageAlt && <Photo image={image} alt={imageAlt} title={imageTitle} focus={imageFocus} doodle={imageDoodle} doodleAt={imageDoodleAt} />}
 	{photos && photos.length > 0 && (
 		<div class="photos">
 			{photos.map((ph) => <Photo image={ph.image} alt={ph.alt} title={ph.title} focus={ph.focus} square={photoShape === 'square'} zoom={photoZoom} />)}

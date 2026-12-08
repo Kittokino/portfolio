@@ -7,6 +7,7 @@ image: ./images/rubiks-cube.jpg
 imageAlt: A hand holds a Rubik's Cube up against a plain pale wall, showing its blue, red and yellow faces.
 imageTitle: The Rubik's Cube
 imageFocus: 50% 35%
+imageDoodle: crown
 ---
 
 It took me quite a long while (probably six months, on and off) to get the set of moves memorised. All thanks to the YouTuber [Zman872](https://www.youtube.com/@Zman872), whose videos helped me. I solved it layer by layer, and now I may want to explore other ways of solving it.

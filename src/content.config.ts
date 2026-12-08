@@ -37,6 +37,10 @@ const now = defineCollection({
 				// Where the 3:2 thumbnail is anchored: "x% y%", the point of the picture that must stay in view. Default "50% 50%".
 				imageFocus: focus.optional(),
 				imageTitle: z.string().optional(),
+				// A hand-drawn doodle that plays over the enlarged photo only (not the thumbnail). Only 'crown' so far.
+				// imageDoodleAt is "left% top% width%" of the picture; default "16.5% 10% 14%".
+				imageDoodle: z.enum(['crown']).optional(),
+				imageDoodleAt: z.string().regex(/^d+(.d+)?% d+(.d+)?% d+(.d+)?%$/).optional(),
 				// "square" shows this post's photo thumbnails as squares (for pictures that are squares themselves).
 				photoShape: z.enum(['square']).optional(),
 				// How large the enlarged photos open, from 0.2 to 1 (1 = fill the window as far as the picture allows). Default 1.
