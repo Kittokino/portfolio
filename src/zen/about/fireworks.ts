@@ -4,7 +4,7 @@
 //    or the Chiang Mai municipality would be a better source; it does NOT support "the twelfth lunar month" (so the text no longer says it);
 //  - source 2 (Time Out India) confirms Diwali on 8 November 2026 and the lamps, but not firecrackers (so the text no longer says it); the
 //    page has two typo dates (Padwa and Bhai Dooj in "October");
-//  - "8 Nov 2026" (the tile) and "in 2026" (Yi Peng) go out of date after this year;
+//  - the dates are given with their year ("Diwali in 2026", "in late November in 2026"), so they stay true as history; the theme need not return every year;
 //  - the credit wording is Claude's draft of Supreo's words.
 import type { AboutContent } from './types';
 
@@ -12,7 +12,7 @@ export const FIREWORKS_ABOUT: AboutContent = {
 	lede: 'A night of fireworks, one burst at a time. No two bursts are alike, but each copies a kind that real firework makers use. Pause it and point at a burst to learn its name.',
 	facts: [
 		{ value: '5 Nov', label: 'Bonfire Night in Britain' },
-		{ value: '8 Nov 2026', label: 'Diwali this year' },
+		{ value: '8 Nov 2026', label: 'Diwali in 2026' },
 		{ value: '9th century', label: 'Gunpowder in China' },
 		{ value: 'Blue', label: 'Among the hardest colours to make' },
 	],
