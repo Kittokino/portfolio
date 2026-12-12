@@ -48,17 +48,16 @@ const MOUSE = `
 
 // The pointing hand for touch screens (changed 12 Dec 2026, replacing a single tall finger over a fist that could be misread as a rude
 // gesture): a raised index finger with three curled fingers and a thumb, and a small tap arc above the fingertip, after Supreo's reference
-// drawing. The same click marks and chevrons as the mouse; the fingertip fills while "pressed". The hand is drawn in a 120 x 150 box and
-// scaled to 0.7 so that it is about as tall as the mouse; the marks are placed round the fingertip.
+// drawing. The arc is its click mark: it blinks in with each tap (no separate ticks), with the same chevrons as the mouse; the fingertip fills while "pressed". The hand is drawn in a 120 x 150 box and
+// scaled to 0.7 so that it is about as tall as the mouse.
 const FINGER = `
 <g fill="none" stroke="${GREY}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 <g transform="translate(-12.7 -14.9) scale(0.7)" stroke-width="3.1">
 <path d="M44 36A9 9 0 0 1 62 36V62A8 8 0 0 1 78 62V68A8 8 0 0 1 94 68V74A7 7 0 0 1 108 74V102C108 124 92 136 70 136C52 136 40 128 32 114L14 86A6 6 0 0 1 24 78L44 102Z"/>
 <path d="M62 62V90M78 68V88M94 74V90"/>
-<path d="M42 22Q53 15 64 22"/>
 <path data-p="fill" d="M44 36A9 9 0 0 1 62 36V52H44Z" fill="${GREY}" fill-opacity="0.45" stroke="none"/>
 </g>
-<path data-p="marks" stroke-width="${THICK}" d="M-0.6 10.3H-15.6M6.7 -7.4L-3.9 -18M42.1 -7.4L52.7 -18"/>
+<path data-p="marks" stroke-width="${THICK}" d="M12.5 2.5Q24.4 -7.5 36.3 2.5"/>
 <path data-p="chev" stroke-width="${THICK}" d="M22 -14L30 -22L38 -14M90 38L98 46L90 54M22 106L30 114L38 106M-30 38L-38 46L-30 54"/>
 </g>`;
 
@@ -132,6 +131,16 @@ export function playHint(): void {
 </div>`;
 		document.body.appendChild(d);
 		root = d;
+		if (touch) {
+			// On a phone the page is tall and the controls sit low, so the block is lifted: centred between the site header and the theme name,
+			// where it cannot cover either (12 Dec 2026, after the line overlapped the theme name).
+			const block = d.firstElementChild as HTMLElement;
+			const head = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+			const nameTop = document.getElementById('zen-name')?.getBoundingClientRect().top ?? innerHeight / 2;
+			const room = nameTop - head - block.offsetHeight;
+			d.style.alignItems = 'flex-start';
+			block.style.marginTop = Math.max(head + 4, head + room / 2) + 'px';
+		}
 		const q = <T extends Element>(sel: string) => d.querySelector(sel) as unknown as T;
 		const label = q<HTMLElement>('[data-p="label"]');
 		const fill = q<SVGElement>('[data-p="fill"]');
