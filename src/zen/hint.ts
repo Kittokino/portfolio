@@ -1,6 +1,6 @@
 // The hint that plays once when the Zen page has loaded (8 Dec 2026), after friends found the page's interactions hard to discover.
 //
-// In the middle of the sky an outline mouse fades in (on a touch screen, a fingertip), shows "1x" with one click, "5x" with five quick
+// In the middle of the sky an outline mouse fades in (on a touch screen, a pointing hand), shows "1x" with one click, "5x" with five quick
 // clicks, "drag" with the button held and four chevrons round it (the corners of a square turned 45 degrees), and then the line
 // "Play around, discover hidden interactions". It is drawn in the muted grey of the page's text, with the same line weight everywhere.
 // It begins a little after the page has fully loaded (START_DELAY, so that a first-time visitor can take in the sky), lasts about
@@ -46,12 +46,19 @@ const MOUSE = `
 <path data-p="chev" stroke-width="${THICK}" d="M22 -14L30 -22L38 -14M90 38L98 46L90 54M22 106L30 114L38 106M-30 38L-38 46L-30 54"/>
 </g>`;
 
-// The fingertip for touch screens: a pointing finger over a closed hand, with the same marks and chevrons, the fingertip pressed.
+// The pointing hand for touch screens (changed 12 Dec 2026, replacing a single tall finger over a fist that could be misread as a rude
+// gesture): a raised index finger with three curled fingers and a thumb, and a small tap arc above the fingertip, after Supreo's reference
+// drawing. The same click marks and chevrons as the mouse; the fingertip fills while "pressed". The hand is drawn in a 120 x 150 box and
+// scaled to 0.7 so that it is about as tall as the mouse; the marks are placed round the fingertip.
 const FINGER = `
 <g fill="none" stroke="${GREY}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M22 44V14A8 8 0 0 1 38 14V44H44A12 12 0 0 1 56 56V68A20 20 0 0 1 36 88H28A20 20 0 0 1 8 68V56A12 12 0 0 1 20 44Z"/>
-<path data-p="fill" d="M22 24V14A8 8 0 0 1 38 14V24Z" fill="${GREY}" fill-opacity="0.45" stroke="none"/>
-<path data-p="marks" stroke-width="${THICK}" d="M5 14H-10M30 -11V-26M12.3 -3.7L1.7 -14.3"/>
+<g transform="translate(-12.7 -14.9) scale(0.7)" stroke-width="3.1">
+<path d="M44 36A9 9 0 0 1 62 36V62A8 8 0 0 1 78 62V68A8 8 0 0 1 94 68V74A7 7 0 0 1 108 74V102C108 124 92 136 70 136C52 136 40 128 32 114L14 86A6 6 0 0 1 24 78L44 102Z"/>
+<path d="M62 62V90M78 68V88M94 74V90"/>
+<path d="M42 22Q53 15 64 22"/>
+<path data-p="fill" d="M44 36A9 9 0 0 1 62 36V52H44Z" fill="${GREY}" fill-opacity="0.45" stroke="none"/>
+</g>
+<path data-p="marks" stroke-width="${THICK}" d="M-0.6 10.3H-15.6M6.7 -7.4L-3.9 -18M42.1 -7.4L52.7 -18"/>
 <path data-p="chev" stroke-width="${THICK}" d="M22 -14L30 -22L38 -14M90 38L98 46L90 54M22 106L30 114L38 106M-30 38L-38 46L-30 54"/>
 </g>`;
 
