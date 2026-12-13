@@ -724,7 +724,7 @@ time {
 .essay .prose .steps h2 {
 	margin: var(--space-8) 0 var(--space-2);
 	font-family: inherit;
-	font-size: 1rem;
+	font-size: 1.125rem;
 	font-weight: 700;
 	line-height: inherit;
 	letter-spacing: normal;
@@ -909,6 +909,10 @@ time {
 /* A dated update under the summary: a line of space above it. */
 .post .summary.update {
 	margin-top: 1.5em;
+}
+/* The bold "Update, DD Mmm YYYY:" label is a label, not text: 16px at every width (13 Dec 2026), the update's own words stay at the summary size. */
+.post .summary.update > strong {
+	font-size: 1rem;
 }
 /* Several photos in an update: one row of equal thumbnails at their own
    proportions, each opening larger. On narrow screens they stack. */

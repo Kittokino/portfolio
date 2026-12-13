@@ -48,6 +48,7 @@ export const GEMINIDS_ABOUT: AboutContent = {
 				'Drag, or use the arrow keys, to turn the sky.',
 				'Scroll to zoom the view in and out.',
 				'Point at a star for its name and constellation. Click a meteor to trace its path back to the radiant.',
+				'Click an empty patch of sky to shoot a Geminid from the radiant, then click it to trace its path back.',
 				'Turn on Saucers and click one. Pause the animation, then point at one to learn its name.',
 			],
 		},

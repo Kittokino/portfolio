@@ -16,7 +16,7 @@ import { track } from '../../lib/track';
 //    quick drop in pitch. Each bright meteor is heard as a ping, and now and then a ping has no flash (a meteor too faint to see).
 //
 // What the visitor can do (never explained): drag, or use the arrow keys, to turn the gaze across the sky (with a glide);
-// the wheel changes the width of the view; a click on a recent meteor traces its path backward as a faint line, and the
+// the wheel changes the width of the view; a click on empty sky shoots a Geminid from the radiant through the click point; a click on a recent meteor traces its path backward as a faint line, and the
 // lines of the shower's meteors meet at the radiant (the way astronomers find it).
 //
 // Artistic choices (not true to life): the sky turns about 120 times too fast; meteors come far more often than in a real
@@ -56,6 +56,14 @@ const PULSAR_PERIOD = 0.7145; // seconds (not sped up: the ticks are the real ra
 /** The north pole of the Milky Way's plane and the galactic centre (J2000, degrees): the galactic radio glow is strongest in the plane and toward the centre. */
 const GAL_POLE = { ra: 192.86, dec: 27.13 };
 const GAL_CENTRE = { ra: 266.4, dec: -28.94 };
+// Dashing Dolly's exit when she is clicked (12 Dec 2026): a quick shimmy off the screen, in the direction she was travelling, instead of the
+// straight dash the other saucers make. Set DOLLY_SHIMMY to false to put her back to exactly how she was (the dash with its streaks).
+const DOLLY_SHIMMY = true;
+const SHIMMY_SPEED = 1500; // px a second at full speed (the dash is 4600)
+const SHIMMY_RATE = 16; // radians a second: about 2.5 shimmies a second
+const SHIMMY_SWAY = 0.3; // how far she weaves from side to side, as a part of her radius
+const SHIMMY_TILT = 0.35; // how far she tips each way, in radians
+const SHIMMY_JELLY = 0.08; // how much she squashes and stretches as she goes
 const TINT: Record<string, string> = { b: '195, 215, 255', w: '255, 255, 255', y: '255, 240, 205', o: '255, 205, 160', r: '255, 175, 140' };
 
 interface Meteor {
@@ -384,6 +392,44 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 			const mid = gc(p0, d, len / 2);
 			f.fx({ kind: 'ping', pan: project(mid) ? Math.max(-1, Math.min(1, (out[0] / w - 0.5) * 1.8)) : 0, size: Math.min(1, (2.4 - mag) / 5.4), delay: dur * 0.45 });
 		}
+	};
+
+	// ---- a click on empty sky shoots a Geminid (12 Dec 2026, Supreo's idea) ----
+	// The meteor flies along the great circle from the radiant through the clicked point and on, away from the radiant, exactly like the
+	// shower's own, so tracing it back still leads to the radiant. It starts a little before the click (never before the radiant), is
+	// bright, and has a train and a radio ping. A short rest between shots keeps quick clicking from flooding the sky.
+	let lastShot = -9;
+	const shoot = (f: Frame, x: number, y: number) => {
+		if (f.t - lastShot < 0.25) return;
+		const p = unproject(x, y);
+		if (p[2] <= 0.03) return; // the ground
+		lastShot = f.t;
+		const dr = dot(radiant, p);
+		const rp: V3 = [radiant[0] - p[0] * dr, radiant[1] - p[1] * dr, radiant[2] - p[2] * dr];
+		const sinT = Math.hypot(rp[0], rp[1], rp[2]);
+		const theta = Math.acos(Math.max(-1, Math.min(1, dr)));
+		let d: V3;
+		let len: number;
+		if (sinT < 0.05) {
+			// the click is on the radiant (or exactly opposite it): any direction will do
+			d = norm(cross(p, [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]));
+			len = 6 * DEG;
+		} else {
+			d = norm([-rp[0], -rp[1], -rp[2]]);
+			len = Math.max(6 * DEG, rnd(24, 38) * DEG * sinT); // shorter the nearer the radiant, as for the others
+		}
+		const lead = Math.min(len * 0.5, theta * 0.75);
+		const p0 = gc(p, d, -lead);
+		const sl = Math.sin(lead);
+		const cl = Math.cos(lead);
+		const d0: V3 = [p[0] * sl + d[0] * cl, p[1] * sl + d[1] * cl, p[2] * sl + d[2] * cl]; // the direction of travel at p0
+		const mag = rnd(-3, -0.8);
+		const q = Math.max(0.1, Math.min(1, (3.6 - mag) / 6.6));
+		const dur = (0.5 + 0.9 * Math.min(1, len / (30 * DEG))) * rnd(0.85, 1.15);
+		meteors.push({ p0, d: d0, len, born: f.t, dur, mag, q, shower: true, train: rnd(2, 5), theta: Math.acos(Math.max(-1, Math.min(1, dot(radiant, p0)))) });
+		if (meteors.length > 90) meteors.splice(0, meteors.length - 90);
+		const mid = gc(p0, d0, len / 2);
+		f.fx({ kind: 'ping', pan: project(mid) ? Math.max(-1, Math.min(1, (out[0] / w - 0.5) * 1.8)) : 0, size: Math.min(1, (2.4 - mag) / 5.4), delay: dur * 0.45 });
 	};
 
 	// ---- the flying saucers (24 Nov 2026; the setting of the control bar, on or off) ----
@@ -806,7 +852,7 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 				}
 			} else {
 				s.st += dt;
-				const v = (s.kind === 3 ? 3000 : 4600) * Math.min(1, s.st / (s.kind === 3 ? 0.5 : 0.24)) ** 1.5 + 300;
+				const v = s.kind === 5 && DOLLY_SHIMMY ? SHIMMY_SPEED * Math.min(1, s.st / 0.6) ** 1.2 + 250 : (s.kind === 3 ? 3000 : 4600) * Math.min(1, s.st / (s.kind === 3 ? 0.5 : 0.24)) ** 1.5 + 300;
 				s.dist += v * dt;
 			}
 			const ang = s.rate * s.age;
@@ -830,7 +876,7 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 		// the ones that have left (scooted off, or crossed the sky and gone) are removed
 		const m = 0.2 * Math.max(w, h);
 		saucers = saucers.filter((s) => {
-			if (s.state === 2) return s.kind === 4 ? s.st < 2.4 : s.dist < 1.6 * Math.max(w, h) && s.st < (s.kind === 3 ? 2.4 : 1.5);
+			if (s.state === 2) return s.kind === 4 ? s.st < 2.4 : s.dist < 1.6 * Math.max(w, h) && s.st < (s.kind === 3 ? 2.4 : s.kind === 5 && DOLLY_SHIMMY ? 3 : 1.5);
 			if (s.age < (s.grace ?? 1.5)) return true;
 			if (s.age > s.life + 1) return false;
 			return !s.shown ? s.age < 2.5 : s.sx > -m && s.sx < w + m && s.sy > -m && s.sy < h + m;
@@ -923,6 +969,7 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 			let sxk = 1;
 			let syk = 1;
 			let rot = 0;
+			let tilt = 0; // Dolly's shimmy tips her
 			let alpha = Math.min(1, s.age / 0.7);
 			if (s.kind === 4 && s.state === 2) {
 				// the cow, clicked: it spins faster and faster and drops away into the distance, smaller and smaller until it is a dot
@@ -960,13 +1007,21 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 			} else if (s.state === 2) {
 				x += s.dx * (s.dist - r * 0.45);
 				y += s.dy * (s.dist - r * 0.45);
+					const shimmy = s.kind === 5 && DOLLY_SHIMMY;
+					if (shimmy) {
+						// the weave across her line of flight, and the tip that goes with it
+						const wv = Math.sin(s.st * SHIMMY_RATE);
+						x += -s.dy * wv * r * SHIMMY_SWAY;
+						y += s.dx * wv * r * SHIMMY_SWAY;
+						tilt = Math.sin(s.st * SHIMMY_RATE + 0.9) * SHIMMY_TILT;
+					}
 				const stretch = Math.min(0.9, s.dist / (3 * Math.max(r, 20)));
 				if (s.kind === 3) drawExhaust(ctx, x, y, r, Math.max(0, 1 - s.st / 1.8), r * (1.5 + 4.5 * Math.min(1, s.st / 0.8)), s.age, s.phase, colourful);
 				// a few streaks behind it (not the mothership: it has the exhaust)
 				ctx.globalAlpha = 0.85 * Math.max(0, 1 - s.st / 0.9);
 				ctx.strokeStyle = saucerAccent(s.kind, colourful);
 				ctx.lineCap = 'round';
-				for (let i = -1; i <= 1 && s.kind !== 3; i++) {
+				for (let i = -1; i <= 1 && s.kind !== 3 && !shimmy; i++) {
 					ctx.lineWidth = Math.max(1, r * 0.03);
 					const off = i * r * 0.28;
 					const bx = x - s.dx * r * 0.7 - s.dy * off;
@@ -982,8 +1037,8 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 					ctx.stroke();
 				}
 				rot = Math.atan2(s.dy, s.dx);
-				sxk = 1 + stretch * 0.9;
-				syk = 1 - stretch * 0.3;
+				sxk = shimmy ? 1 + SHIMMY_JELLY * Math.sin(s.st * SHIMMY_RATE * 2) : 1 + stretch * 0.9;
+				syk = shimmy ? 1 - SHIMMY_JELLY * Math.sin(s.st * SHIMMY_RATE * 2) : 1 - stretch * 0.3;
 			} else {
 				rot = Math.max(-0.3, Math.min(0.3, s.vx / 1500)); // it leans into its flight
 			}
@@ -1025,6 +1080,7 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 				ctx.rotate(rot);
 				ctx.scale(sxk, syk);
 			}
+			ctx.rotate(tilt);
 			ctx.scale(r, r);
 			if (s.kind === 4) {
 				// the cow tumbles slowly, one way or the other
@@ -1763,6 +1819,8 @@ const shown = 0.16; // the share of the made-up faint stars that the lens shows 
 				if (tapped >= 0) {
 					pinStar = tapped;
 					pinUntil = f.t + 5;
+				} else {
+					shoot(f, x, y); // empty sky: a Geminid shoots from the radiant through the click
 				}
 				return;
 			}

@@ -6,6 +6,8 @@ summary: A playful countdown of how long “a sec”, “a minute” and “ages
 draft: false
 ---
 
+![A row of five panels in grey showing a runner in mid-stride, the figure sharpest in the bright middle panel and fading towards the edges](./images/tick-and-talk-banner.webp)
+
 Time, the metronomic passage of moments that are otherwise just relative experiences in our lives, is something I have a little to spare, and I like to amuse myself with that “relativity”.
 
 Here’s a collection of age-old figures of speech (particularly in the Indian context) that we use to ‘buy’ time in our day-to-day engagements: circumstances that subconsciously quantify the duration we bargain over in a conversation about a task or an errand. Hoping you’d pause a while and enjoy this timely introspection… a journey set in the fourth dimension, so let’s fly!
@@ -65,3 +67,7 @@ Well, enough of “timepass”. My timeline is up for this article, and yours is
 - Time allotted for the changeover between games in tennis: 90 seconds.
 - Length of a power nap: 10 to 30 minutes.
 - Time when it’s evening: 5:01 or 6:01 PM until at most midnight, depending on the prevalent culture.
+
+## Image credits
+
+- Opening image: made with ChatGPT, from my own sketch.
