@@ -1012,6 +1012,13 @@ time {
 .post summary.more::-webkit-details-marker {
 	display: none;
 }
+/* The rule that hangs a page's first line from the capital height (see .layout) reaches every first child in
+   the content column, which includes this control (the summary and the pill are first children). Switch it off
+   here, so no browser trims or shifts the pill. The extra .layout makes it win. */
+.layout .post details > summary.more,
+.layout .post details > summary.more * {
+	text-box: normal;
+}
 .post .pill {
 	display: inline-flex;
 	align-items: center;
