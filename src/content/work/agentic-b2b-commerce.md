@@ -71,4 +71,12 @@ I wanted to explore how, in a world of agentic AI, an omni-channel system of dec
 
 It is also omni-channel by nature. A head chef with busy hands orders by voice note on WhatsApp after service, a central buyer approves spending in Teams, and a wholesaler that works like a network of warehouses sits behind them. No single channel or person holds the whole picture, so the right data and the right decision have to travel between them.
 
+<figure class="figure">
+
+![Two line drawings side by side: The Olive Tree restaurant, with its buyer Priya and head chef Nigel, and the Kade Foodservice warehouse, a wholesaler that runs on a platform, with its service rep Tom, admin Maheep and the AI agent.](./images/agentic-b2b-people.webp)
+
+<figcaption>The places and the people, from <a href="https://kittokino.github.io/agentic-b2b-commerce/deck/#4" target="_blank" rel="noopener noreferrer">the deck<span class="visually-hidden"> (opens in a new tab)</span></a>.</figcaption>
+
+</figure>
+
 

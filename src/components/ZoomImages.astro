@@ -36,7 +36,9 @@
 				big.src = img.currentSrc || img.src;
 				big.alt = img.alt;
 				big.style.maxWidth = `min(94vw, ${img.naturalWidth || 1400}px)`;
-				cap.textContent = fig.querySelector('figcaption')?.textContent ?? '';
+				const src = fig.querySelector('figcaption')?.cloneNode(true) as HTMLElement | undefined;
+				src?.querySelectorAll('.visually-hidden').forEach((n) => n.remove());
+				cap.textContent = src?.textContent ?? '';
 				cap.hidden = !cap.textContent;
 				dialog.setAttribute('aria-label', img.alt);
 				dialog.showModal();
