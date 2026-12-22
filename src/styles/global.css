@@ -1621,3 +1621,43 @@ time {
 		justify-content: center;
 	}
 }
+
+/* A flow chart drawn as inline SVG (work case studies): uses the site's tokens, scrolls sideways on narrow screens instead of shrinking its text. */
+.flow-scroll {
+	overflow-x: auto;
+}
+.flow-scroll svg {
+	display: block;
+	width: 100%;
+	min-width: 30rem;
+	height: auto;
+	font-family: var(--font-sans);
+	font-size: 13px;
+}
+.flow-scroll .n {
+	fill: var(--surface);
+	stroke: var(--muted);
+	stroke-width: 1.5;
+}
+.flow-scroll .n.s {
+	stroke: var(--text);
+	stroke-width: 2;
+}
+.flow-scroll .n.d {
+	stroke-dasharray: 5 4;
+}
+.flow-scroll .e {
+	fill: none;
+	stroke: var(--muted);
+	stroke-width: 1.5;
+}
+.flow-scroll .ah {
+	fill: var(--muted);
+}
+.flow-scroll text {
+	fill: var(--text);
+}
+.flow-scroll .l,
+.flow-scroll .k {
+	fill: var(--muted);
+}
