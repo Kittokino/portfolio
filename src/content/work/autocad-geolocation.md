@@ -1,5 +1,5 @@
 ---
-title: Geolocation and Live Maps in AutoCAD 2014
+title: Geolocation and Live Maps in AutoCAD
 menuTitle: AutoCAD Geolocation
 line: Live maps inside the AutoCAD canvas, so a drawing knows where in the world it sits.
 meta: Autodesk
@@ -64,7 +64,9 @@ I also read up on coordinate systems and how GPS works, including its history an
 
 I walked around construction sites to watch how engineers worked. When I passed their surveying equipment, I noted the brand names and looked them up later, which is how I found out what each device was and what it did, theodolites and laser measuring devices among them. On the pavements nearby there were datum marks, there for anyone to find. They looked like chicken feet pressed into the ground, and that is how I described them to Google, which told me what they were.
 
-A datum mark, also called a [survey marker](https://en.wikipedia.org/wiki/Survey_marker), is an object fixed in the ground to show a point with known coordinates. A benchmark is the kind that records height, and it is often cut with a broad arrow, which is the chicken foot.
+A datum mark, also called a [survey marker](https://en.wikipedia.org/wiki/Survey_marker), is an object fixed in the ground to show a point with known coordinates. A surveyor sets up the theodolite over one, or holds the staff on it to read measurements from.
+
+I often saw the chicken foot on the pavements of Singapore. It is a broad arrow, the usual sign of a benchmark, which is a mark with a known height. A surveyor reads the staff on the benchmark and then on a new point, and the difference gives the height of the new point.
 
 <div class="pair">
 
