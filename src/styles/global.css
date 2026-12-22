@@ -375,6 +375,7 @@ body.sticky-header.header-hidden .site-header {
 /* Page layout: a narrow label rail and a content column */
 .layout {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	align-items: start;
 	gap: var(--space-4) var(--space-12);
 }
