@@ -15,6 +15,7 @@ const CRACKLE_ECHO = true;
 export class ZenAudio {
 	private ctx: AudioContext | null = null;
 	private master!: GainNode; // the pad, rising and falling with the breath
+	private engineNote: { gain: GainNode; pan: StereoPannerNode | null } | null = null; // the plane's drone, made once
 	private out!: GainNode; // everything, switched on and off with a fade
 	private echo!: GainNode; // how much of each note goes into the echo
 	private delay!: DelayNode;
@@ -24,7 +25,7 @@ export class ZenAudio {
 	private pan: StereoPannerNode | null = null;
 	private noise: AudioBuffer | null = null;
 	private pad: { oscs: OscillatorNode[]; bus: GainNode; ratios: number[] } | null = null;
-	private air: { gain: GainNode; src: AudioBufferSourceNode; lfos: OscillatorNode[]; swell?: GainNode; src2?: AudioBufferSourceNode } | null = null;
+	private air: { gain: GainNode; src: AudioBufferSourceNode; lfos: OscillatorNode[]; swell?: GainNode; src2?: AudioBufferSourceNode; low?: BiquadFilterNode } | null = null;
 	private sound: Soundtrack = KALEIDOSCOPE;
 	private root = 146.83;
 	private on = false;
@@ -197,7 +198,7 @@ export class ZenAudio {
 		src.loop = true;
 		const low = c.createBiquadFilter();
 		low.type = hiss ? 'bandpass' : 'lowpass';
-		low.frequency.value = hiss ? 3200 : 320;
+		low.frequency.value = hiss ? 3200 : this.sound.breeze ? 380 : 320;
 		if (hiss) low.Q.value = 0.35;
 		const gain = c.createGain();
 		gain.gain.value = 0;
@@ -207,13 +208,13 @@ export class ZenAudio {
 			const o = c.createOscillator();
 			o.frequency.value = hz;
 			const depth = c.createGain();
-			depth.gain.value = hiss ? (i ? 0.0015 : 0.0025) : i ? 0.006 : 0.01;
+			depth.gain.value = hiss ? (i ? 0.0015 : 0.0025) : this.sound.breeze ? (i ? 0.0015 : 0.0025) : i ? 0.006 : 0.01;
 			o.connect(depth).connect(gain.gain);
 			o.start();
 			return o;
 		});
 		src.start();
-		gain.gain.setTargetAtTime(hiss ? 0.011 : 0.03, c.currentTime, 2);
+		gain.gain.setTargetAtTime(hiss ? 0.011 : this.sound.breeze ? 0.012 : 0.03, c.currentTime, 2);
 		// the radio's second layer: a lower, rounder rush that swells when the antenna points at a strong radio source
 		let swell: GainNode | undefined;
 		let src2: AudioBufferSourceNode | undefined;
@@ -230,7 +231,7 @@ export class ZenAudio {
 			src2.connect(band).connect(swell).connect(this.out);
 			src2.start(0, 3.1);
 		}
-		this.air = { gain, src, lfos, swell, src2 };
+		this.air = { gain, src, lfos, swell, src2, low };
 	}
 
 	/** What the antenna hears now (the Geminids): the sky's glow in that direction sets the hiss, a strong source swells it. */
@@ -339,6 +340,34 @@ export class ZenAudio {
 		const when = this.ctx.currentTime + ev.delay;
 		if (ev.kind === 'launch') {
 			this.thud(when, ev.pan);
+			return;
+		}
+		if (ev.kind === 'breeze') {
+			if (this.sound.breeze && this.air) {
+				this.air.gain.gain.setTargetAtTime(0.008 + 0.018 * ev.size, this.ctx.currentTime, 0.6);
+				this.air.low?.frequency.setTargetAtTime(300 + 220 * ev.size, this.ctx.currentTime, 0.6);
+				this.pan?.pan.setTargetAtTime(ev.pan * 0.5, this.ctx.currentTime, 0.8);
+			}
+			return;
+		}
+		if (ev.kind === 'jingle') {
+			this.jingle(when, ev.pan, ev.size);
+			return;
+		}
+		if (ev.kind === 'plane') {
+			this.drone(ev.pan, ev.loud ?? 1);
+			return;
+		}
+		if (ev.kind === 'drag') {
+			this.heldFlutter(ev.pan, ev.size, ev.loud ?? 1);
+			return;
+		}
+		if (ev.kind === 'flutter') {
+			this.flutter(when, ev.pan, ev.size, ev.loud ?? 1);
+			return;
+		}
+		if (ev.kind === 'snip') {
+			this.snip(when, ev.pan);
 			return;
 		}
 		if (ev.kind === 'radio') {
@@ -961,6 +990,201 @@ g.gain.linearRampToValueAtTime(0.05 * loud, when + 0.01);
 		src.connect(low).connect(g).connect(this.out);
 		src.start(when, Math.random() * 0.5);
 		src.stop(when + 3.5);
+	}
+
+	/** A way out at a place from left to right, for the kite sounds. */
+	private held: { src: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode | null } | null = null;
+
+	/**
+	 * The sound of a kite being swept across the sky: a soft, broad rustle, as of cloth, that swells and ebbs with a fine
+	 * crackle in it. Asked for on every frame in which the held kite is moving; it fades out as soon as the asking stops.
+	 */
+	private drone(pan: number, loud: number) {
+		const c = this.ctx!;
+		if (!this.engineNote) {
+			// a small propeller engine far off: two slightly different low notes, chopped by the turning blades
+			const low = c.createBiquadFilter();
+			low.type = 'lowpass';
+			low.frequency.value = 420;
+			const chop = c.createGain();
+			chop.gain.value = 0.7;
+			const gain = c.createGain();
+			gain.gain.value = 0;
+			const panner = c.createStereoPanner ? c.createStereoPanner() : null;
+			for (const [type, hz] of [['sawtooth', 92], ['triangle', 93.3]] as const) {
+				const o = c.createOscillator();
+				o.type = type;
+				o.frequency.value = hz;
+				o.connect(low);
+				o.start();
+			}
+			const blades = c.createOscillator();
+			blades.frequency.value = 23;
+			const depth = c.createGain();
+			depth.gain.value = 0.3;
+			blades.connect(depth).connect(chop.gain);
+			blades.start();
+			low.connect(chop).connect(gain);
+			if (panner) gain.connect(panner).connect(this.out);
+			else gain.connect(this.out);
+			this.engineNote = { gain, pan: panner };
+		}
+		// asked for every frame while the plane is up; when the asking stops it fades away by itself
+		const t = c.currentTime;
+		const g = this.engineNote.gain.gain;
+		this.engineNote.pan?.pan.setTargetAtTime(pan, t, 0.1);
+		g.cancelScheduledValues(t);
+		g.setTargetAtTime(0.035 * loud, t, 0.2);
+		g.setTargetAtTime(0, t + 0.25, 0.3);
+	}
+
+	private heldFlutter(pan: number, size: number, loud: number) {
+		const c = this.ctx!;
+		if (!this.held) {
+			const rate = c.sampleRate;
+			const buf = c.createBuffer(1, rate * 4, rate);
+			const d = buf.getChannelData(0);
+			const step = Math.round(rate * 0.045); // the crackle: a new strength this often
+			let from = 0.7, to = 0.7, b0 = 0, b1 = 0, b2 = 0;
+			for (let i = 0; i < d.length; i++) {
+				if (i % step === 0) {
+					from = to;
+					to = 0.45 + Math.random() * 0.75;
+				}
+				// noise with its weight spread evenly over low and high (pink)
+				const white = Math.random() * 2 - 1;
+				b0 = 0.99765 * b0 + white * 0.099046;
+				b1 = 0.963 * b1 + white * 0.2965164;
+				b2 = 0.57 * b2 + white * 1.0526913;
+				const t = i / d.length; // whole turns over the loop, so that it joins without a step
+				const swell = 0.75 + 0.18 * Math.sin(2 * Math.PI * 5 * t) + 0.1 * Math.sin(2 * Math.PI * 9 * t + 1.3);
+				d[i] = (b0 + b1 + b2 + white * 0.1848) * 0.2 * swell * (from + (to - from) * ((i % step) / step));
+			}
+			const src = c.createBufferSource();
+			src.buffer = buf;
+			src.loop = true;
+			const gain = c.createGain();
+			gain.gain.value = 0;
+			const panner = c.createStereoPanner ? c.createStereoPanner() : null;
+			const body = c.createBiquadFilter(); // cloth has no rumble
+			body.type = 'highpass';
+			body.frequency.value = 140;
+			const air = c.createBiquadFilter(); // and a little sparkle on top, as the reference has
+			air.type = 'highshelf';
+			air.frequency.value = 3000;
+			air.gain.value = 4;
+			src.connect(body).connect(air).connect(gain);
+			if (panner) gain.connect(panner).connect(this.out);
+			else gain.connect(this.out);
+			src.start();
+			this.held = { src, gain, pan: panner };
+		}
+		const t = c.currentTime;
+		const g = this.held.gain.gain;
+		this.held.pan?.pan.setTargetAtTime(pan, t, 0.05);
+		this.held.src.playbackRate.setTargetAtTime(1.07 - 0.14 * size, t, 0.05); // a bigger kite beats a little slower
+		g.cancelScheduledValues(t);
+		g.setValueAtTime(g.value, t);
+		g.setTargetAtTime(0.04 * loud, t, 0.05);
+		g.setTargetAtTime(0, t + 0.15, 0.05);
+	}
+
+	/**
+	 * A spinning kite: a small taut cowbell jingling about. Short clinks at uneven moments, each ringing briefly on the same few
+	 * pitches, thickest in the middle of the spin.
+	 */
+	private jingle(when: number, pan: number, size: number) {
+		const c = this.ctx!;
+		const rate = c.sampleRate;
+		const buf = c.createBuffer(1, Math.ceil(rate * 1.7), rate);
+		const d = buf.getChannelData(0);
+		const bell = [[1030, 1], [2520, 0.85], [2690, 0.5], [4800, 0.2], [5100, 0.14]]; // pitch and strength
+		for (let at = 0.02; at < 1.5; at += 0.04 + Math.random() * 0.09) {
+			const strength = (0.25 + 0.75 * Math.random() ** 2) * (0.5 + 0.5 * Math.sin((Math.PI * at) / 1.6));
+			const ring = 0.012 + Math.random() * 0.022; // seconds for a clink to fall to about a third
+			const bend = 0.985 + Math.random() * 0.03;
+			const from = Math.floor(at * rate);
+			const phases = bell.map(() => Math.random() * 0.6);
+			for (let i = 0; i < rate * ring * 6 && from + i < d.length; i++) {
+				const t = i / rate;
+				let v = 0;
+				bell.forEach(([hz, amp], n) => (v += amp * Math.sin(2 * Math.PI * hz * bend * t + phases[n]) * Math.exp(-t / (hz > 4000 ? ring * 0.5 : ring))));
+				d[from + i] += v * strength * Math.min(1, t / 0.0015);
+			}
+		}
+		const src = c.createBufferSource();
+		src.buffer = buf;
+		src.playbackRate.value = 1.06 - 0.09 * size; // a bigger kite rings a little lower
+		const g = c.createGain();
+		g.gain.value = 0.022;
+		src.connect(g).connect(this.placed(pan));
+		src.start(when);
+	}
+
+	private placed(pan: number): AudioNode {
+		const c = this.ctx!;
+		if (!c.createStereoPanner) return this.out;
+		const p = c.createStereoPanner();
+		p.pan.value = pan;
+		p.connect(this.out);
+		return p;
+	}
+
+	/**
+	 * A kite's paper fluttering: a quick run of beats, about fourteen a second, that swells and dies away. Each beat is plain
+	 * hiss with a sharp start and a soft fall. No two runs are quite alike.
+	 */
+	private flutter(when: number, pan: number, size: number, loud: number) {
+		const c = this.ctx!;
+		const rate = c.sampleRate;
+		const gap = 0.066 + 0.01 * size; // a bigger kite beats a little slower
+		const beats = [0.3, 0.7, 0.85, 1, 0.8, 0.6, 0.4, 0.25, 0.14, 0.08];
+		const buf = c.createBuffer(1, Math.ceil(rate * (gap * beats.length + 0.15)), rate);
+		const d = buf.getChannelData(0);
+		let start = 0.04;
+		let strength = 0;
+		let next = 0;
+		let since = 0;
+		for (let i = 0; i < d.length; i++) {
+			const t = i / rate;
+			if (next < beats.length && t >= start) {
+				strength = beats[next++] * (0.85 + Math.random() * 0.3);
+				since = start;
+				start += gap * (0.93 + Math.random() * 0.14);
+			}
+			const age = t - since;
+			const shape = Math.min(1, age / 0.006) * Math.exp(-age / 0.075);
+			const fade = Math.min(1, (d.length - i) / (rate * 0.05));
+			d[i] = (Math.random() * 2 - 1) * strength * shape * fade;
+		}
+		const src = c.createBufferSource();
+		src.buffer = buf;
+		const g = c.createGain();
+		g.gain.value = 0.06 * loud;
+		src.connect(g).connect(this.placed(pan));
+		src.start(when);
+	}
+
+	/** A thread cut: a short, dry snip, two tiny bites of noise like a pair of scissors closing. No echo. */
+	private snip(when: number, pan: number) {
+		const c = this.ctx!;
+		const out = this.placed(pan);
+		[[0, 0.09, 3400], [0.045, 0.14, 2600]].forEach(([after, level, pitch]) => {
+			const t = when + after;
+			const src = c.createBufferSource();
+			src.buffer = this.noiseBuffer();
+			const band = c.createBiquadFilter();
+			band.type = 'bandpass';
+			band.frequency.value = pitch;
+			band.Q.value = 2.2;
+			const g = c.createGain();
+			g.gain.setValueAtTime(0, t);
+			g.gain.linearRampToValueAtTime(level, t + 0.001);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+			src.connect(band).connect(g).connect(out);
+			src.start(t, Math.random() * 3);
+			src.stop(t + 0.03);
+		});
 	}
 
 	private noiseBuffer(): AudioBuffer {

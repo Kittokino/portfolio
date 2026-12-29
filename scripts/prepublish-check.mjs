@@ -95,6 +95,9 @@ for (const f of files) {
 
 review.push('alt text: read every alt text before the site goes public (run npm run check:alt for the full list; it flags the ones that need a second look)');
 
+// A banner photo in an About window that still has no credit
+if (/'Photo credit to come'/.test(readFileSync(join(root, 'src', 'zen', 'about', 'kites.ts'), 'utf8'))) blocking.push('src/zen/about/kites.ts: the banner photo has no credit or source yet');
+
 // Section switches in src/lib/site.ts
 {
 	const siteText = readFileSync(join(root, 'src', 'lib', 'site.ts'), 'utf8');

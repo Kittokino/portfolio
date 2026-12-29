@@ -130,6 +130,21 @@
 	.zen-about__content {
 		counter-reset: zsec;
 	}
+	/* a photo that runs edge to edge under the title bar: it undoes the padding of the scrolling part */
+	.zen-about__banner {
+		display: block;
+		width: calc(100% + 2 * var(--space-8));
+		max-width: none;
+		height: auto;
+		margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-8)) var(--space-2);
+	}
+	.zen-about p.zen-about__imgcredit {
+		max-width: none;
+		margin: 0 0 var(--space-6);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: var(--muted);
+	}
 	.zen-about__lede {
 		margin: 0 0 var(--space-8);
 		max-width: 34rem;
@@ -400,6 +415,10 @@
 		}
 		.zen-about__body {
 			padding: var(--space-6) var(--space-4) var(--space-6);
+		}
+		.zen-about__banner {
+			width: calc(100% + 2 * var(--space-4));
+			margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) var(--space-2);
 		}
 		.zen-about__bar {
 			padding-left: var(--space-4);

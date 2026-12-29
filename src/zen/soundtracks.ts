@@ -32,6 +32,19 @@ export const GEMINIDS: Soundtrack = {
 	hiss: true,
 };
 
+/** Kites: no music. A soft wind that follows the breeze on screen; the picture makes the paper, the pluck and the crowd. */
+export const KITES: Soundtrack = {
+	name: 'Kites',
+	scale: [1],
+	pad: { ratios: [], levels: [] },
+	loops: [],
+	first: [],
+	bell: { partials: [[1, 1]], decay: 1 },
+	echo: { time: 0.33, feedback: 0.18, tone: 1500, send: 0.2 },
+	distant: true,
+	breeze: true,
+};
+
 /**
  * Fireworks (changed 20 Nov 2026; first called Diwali): no music. A faint night-air bed, and distant fireworks made by the picture itself:
  * a muffled boom a little after each burst, crackles for the kamuro, the woosh of a rising spiral, and a deep boom

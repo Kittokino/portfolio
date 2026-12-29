@@ -713,7 +713,7 @@ loud: loudK * Math.min(1.45, Math.max(0.55, Math.pow(Math.max(0.3, Math.min(1.8,
 	// once and keeps its order, and each bang is a little quieter so that twenty together stay below the grand Chrysanthemum.
 const CASCADE_COLS = 8;
 const CASCADE_ROWS = 5;
-const CASCADE_COUNT = CASCADE_COLS * CASCADE_ROWS; // 40
+const CASCADE_COUNT = 34; // along the arch (26 Dec 2026: 34 and 16 in the core, 50 in all; it was 40 and 20)
 const CASCADE_SPAN = 2.5; // seconds, from the first burst launched to the last (1.5 until 26 Nov 2026: a longer build-up shows the sweep from the centre)
 	const CASCADE_PEONY_SHARE = 1; // the share of Peony in the cascade: 1 is all Peony (an experiment, 26 Nov 2026); Supreo's first mix was 0.6 (the rest Brocade)
 	const CASCADE_FINALE = false; // true: a grand Chrysanthemum closes the cascade (it replaced the single Chrysanthemum on five clicks)
@@ -730,9 +730,25 @@ const CASCADE_SPAN = 2.5; // seconds, from the first burst launched to the last 
 	// all), the lower half blue (30 %) and red (20 %), mixed. It still fires from the centre outward in 1.5 s. CASCADE_ARC = false
 	// goes back to the grid of the mixed cascade.
 const CASCADE_ARC = true;
-const CASCADE_CORE = 20; // extra bursts, all in the middle third, on top of the CASCADE_COUNT along the arc (50 in all)
+const CASCADE_CORE = 16; // extra bursts, all in the middle third, on top of the CASCADE_COUNT along the arc
+// true: the bursts open in a random order all over the arch (Supreo, 26 Dec 2026, on trial). false: from the centre out, the core first.
+const CASCADE_SCATTER = true;
 const CASCADE_MIDDLE_BOOST = 1.15; // every burst in the middle third of the screen is this much bigger (Supreo, 26 Nov 2026: +15 %)
 	const CASCADE_CORE_AT = 0; // where in the 1.5 s window the core starts, as a share of it (0 = with the middle of the arc)
+	/** n launch times over the span, unevenly: little volleys of one to five, close together, with a longer pause between. */
+	const rhythm = (n: number) => {
+		const at: number[] = [];
+		let t = 0;
+		while (at.length < n) {
+			for (let left = 1 + Math.floor(Math.random() * 5); left > 0 && at.length < n; left--) {
+				at.push(t);
+				t += rnd(0, 0.04);
+			}
+			t += rnd(0.1, 0.4);
+		}
+		const last = at[n - 1] || 1;
+		return at.map((v) => (v / last) * CASCADE_SPAN);
+	};
 	const cascadeArc = (f: Frame) => {
 		const cols = CASCADE_COUNT / 2;
 const cells: { x: number; y: number; u: number; d: number }[] = [];
@@ -770,12 +786,15 @@ const nGold = Math.round(cells.length * 0.45);
 			.map((c, i) => ({ i, k: c.y + rnd(-0.03, 0.03) }))
 			.sort((p, q) => p.k - q.k)
 			.forEach((o, j) => (tints[o.i] = j < nGold ? 13 : j < nGold + nOchre ? 14 : 16)); // golden yellow, orange ochre, then the red-and-yellow ones
+		// when each one goes up: the arch from the centre outward and the core early, or, scattered, all of them shuffled together
+		const times = rhythm(cells.length + CASCADE_CORE);
+		const slots = CASCADE_SCATTER ? shuffle([...times]) : [];
 		// from the centre outward
 		const order = cells.map((_, i) => i).sort((p, q) => Math.abs(cells[p].u) - Math.abs(cells[q].u) + rnd(-0.04, 0.04));
 		order.forEach((i, rank) => {
 			const c = cells[i];
 			queue.push({
-				at: f.t + (rank / (cells.length - 1)) * CASCADE_SPAN,
+				at: f.t + (CASCADE_SCATTER ? slots[rank] : times[Math.round((rank / (cells.length - 1)) * (times.length - 1))]),
 				kind: 'peony',
 				x: w * c.x,
 				y: h * c.y,
@@ -794,7 +813,7 @@ scale: (1.3 - 0.65 * c.d) * rnd(0.88, 1.12) * (Math.abs(c.x - 0.5) < 1 / 6 ? CAS
 		const coreTints = shuffle(Array.from({ length: nCore }, (_, i) => (i < Math.round(nCore * 0.45) ? 13 : i < Math.round(nCore * 0.8) ? 14 : 16)));
 		for (let i = 0; i < nCore; i++) {
 			queue.push({
-				at: f.t + (CASCADE_CORE_AT + (i / Math.max(1, nCore - 1)) * 0.25) * CASCADE_SPAN,
+				at: f.t + (CASCADE_SCATTER ? slots[cells.length + i] : (CASCADE_CORE_AT + (i / Math.max(1, nCore - 1)) * 0.25) * CASCADE_SPAN),
 				kind: 'peony',
 x: w * (0.5 + peakU * 0.15 + rnd(-0.13, 0.13)), // (the core leans a little toward the top of the arch)
 y: h * (top + rnd(-0.03, 0.12)),

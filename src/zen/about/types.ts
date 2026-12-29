@@ -19,6 +19,8 @@ export interface AboutSection {
 }
 
 export interface AboutContent {
+	/** A wide photograph across the top of the window. The file lives in public/; say what it shows in `alt`. */
+	banner?: { src: string; alt: string; width: number; height: number; credit: { label: string; url: string } };
 	/** The opening, under the header line (the header carries the theme's name): what it is and what you are looking at, written as a
 	 *  short story. One paragraph, or an array of two or three. */
 	lede: string | string[];

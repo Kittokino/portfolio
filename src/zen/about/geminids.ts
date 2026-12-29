@@ -10,9 +10,17 @@
 import type { AboutContent } from './types';
 
 export const GEMINIDS_ABOUT: AboutContent = {
+	// Supreo's choice (26 Dec 2026). Credit and caption facts from the Space.com article; the photographer's permission has not been asked.
+	banner: {
+		src: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/zen/about/geminids-boulder.webp`,
+		alt: 'Thin streaks of meteors across a starry blue sky, above bare trees and a stone chimney.',
+		width: 1140,
+		height: 475,
+		credit: { label: 'Photo © Cody Limber, via Space.com', url: 'https://www.space.com/23982-geminid-meteor-shower-wows-skywatchers-photos.html' },
+	},
 	lede: [
-		'Every December the Earth crosses a stream of grit left behind by an asteroid. The grains burn up high in the air as the Geminid meteors {3}. This is a model of that night.',
-		'Above you are about 150 real, named stars, placed as they would be seen from 35 degrees north {1}. Point at one to see its name and its constellation. The sky turns about 120 times faster than the real one, so that you can watch it, and the meteors streak out from a single point in Gemini, with a faint hum and pings behind them.',
+		'Every December the Earth crosses a trail of grit left by an asteroid. It burns up as the Geminid meteors {3}.',
+		'Overhead are about 150 named stars, as seen from 35 degrees north {1}. Point at one for its name and constellation. The meteors fan out from Gemini.',
 	],
 	facts: [
 		{ value: '13 to 14 Dec', label: 'Peak night' },
@@ -54,6 +62,7 @@ export const GEMINIDS_ABOUT: AboutContent = {
 		},
 	],
 	further: [
+		{ label: 'Stunning Geminid Meteor Shower Views Wow Skywatchers, Space.com (the photo at the top, © Cody Limber)', url: 'https://www.space.com/23982-geminid-meteor-shower-wows-skywatchers-photos.html' },
 		{ label: 'Geminids, on NASA Science', url: 'https://science.nasa.gov/solar-system/meteors-meteorites/geminids/' },
 		{ label: '3200 Phaethon, on Wikipedia', url: 'https://en.wikipedia.org/wiki/3200_Phaethon' },
 		{ label: 'The SETI Institute, which searches for signs of other civilisations', url: 'https://www.seti.org/seti' },

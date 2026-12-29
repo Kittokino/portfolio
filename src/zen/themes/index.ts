@@ -5,12 +5,14 @@
 // To give a month a theme: put the family in `byMonth`.
 import type { Theme, ThemeSetting } from '../engine';
 import type { Soundtrack } from '../score';
-import { FIREWORKS, GEMINIDS, KALEIDOSCOPE } from '../soundtracks';
+import { FIREWORKS, GEMINIDS, KALEIDOSCOPE, KITES } from '../soundtracks';
 import type { AboutContent } from '../about/types';
 import { GEMINIDS_ABOUT } from '../about/geminids';
 import { FIREWORKS_ABOUT } from '../about/fireworks';
+import { KITES_ABOUT } from '../about/kites';
 import { fireworks } from './fireworks';
 import { geminids } from './geminids';
+import { kites } from './kites';
 import { kaleidoscope } from './kaleidoscope';
 import { teaser } from './teaser';
 
@@ -74,6 +76,18 @@ const geminidsFamily: Family = {
 		patterns: [() => geminids()],
 };
 
+const kitesFamily: Family = {
+	id: 'kites',
+	name: 'Kites',
+	link: 'https://en.wikipedia.org/wiki/Patang',
+	fact: 'Kites fill the sky across much of north India for Makar Sankranti. Unlike many Indian festivals, it follows the sun, marking its move into Capricorn, so it falls on 14 or 15 January.',
+	soundtrack: KITES,
+	colour: true,
+	about: KITES_ABOUT,
+	setting: { id: 'world', name: 'World kites', toggle: 'kites of the world', states: [{ id: 'none', name: 'Off' }, { id: 'on', name: 'On' }] },
+	patterns: [() => kites()],
+};
+
 /** A month whose theme is still being made: a black window with this message. */
 const teaserFamily: Family = {
 	id: 'teaser',
@@ -90,7 +104,8 @@ const teaserFamily: Family = {
 const offered: Array<{ month: number; family: Family }> = [
 	{ month: 10, family: fireworksFamily }, // November (Diwali)
 	{ month: 11, family: geminidsFamily }, // December (the Geminids, which peak on 13 to 14 December)
-	{ month: 0, family: teaserFamily }, // January (the next one, under construction)
+	{ month: 0, family: kitesFamily }, // January (the kite season, Makar Sankranti)
+	{ month: 1, family: teaserFamily }, // February (under construction)
 ];
 
 /** The offered months (0 to 11), oldest first. */

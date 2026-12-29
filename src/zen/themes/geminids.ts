@@ -1365,24 +1365,34 @@ const itemSub: string[] = [...CATALOGUE.map((c) => CONSTELLATIONS[c.con].name), 
 			const y = catY[hoverStar];
 			const toRight = x < w - 240 * Math.max(0.7, unit);
 			const px = Math.max(12, 13 * unit);
-			const tx = x + (toRight ? 17 : -17) * Math.max(0.8, unit);
+			// a finger hides what is beside the star: on a touch screen the two lines are centred above it, or below it near the top
+			const touch = matchMedia('(pointer: coarse)').matches;
+			let tx = x + (toRight ? 17 : -17) * Math.max(0.8, unit);
+			let ty = y; // the middle of the two lines
+			if (touch) {
+				ctx.font = `500 ${px}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+				const half = Math.max(ctx.measureText(itemName[hoverStar]).width, ctx.measureText(itemSub[hoverStar]).width) / 2;
+				tx = Math.max(half + 8, Math.min(w - half - 8, x));
+				ty = y - 28 - px * 1.4;
+				if (ty < px * 2) ty = y + 28 + px;
+			}
 			ctx.globalAlpha = 0.4 * hoverAmt;
 			ctx.strokeStyle = `rgb(${figureRgb})`;
 			ctx.lineWidth = 1;
 			ctx.beginPath();
 			ctx.arc(x, y, 9 * Math.max(0.8, unit), 0, Math.PI * 2);
 			ctx.stroke();
-			ctx.textAlign = toRight ? 'left' : 'right';
+			ctx.textAlign = touch ? 'center' : toRight ? 'left' : 'right';
 			ctx.textBaseline = 'middle';
 			ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
 			ctx.shadowBlur = 5;
 			ctx.globalAlpha = 0.95 * hoverAmt;
 			ctx.fillStyle = '#ffffff';
 			ctx.font = `500 ${px}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-			ctx.fillText(itemName[hoverStar], tx, y - px * 0.45);
+			ctx.fillText(itemName[hoverStar], tx, ty - px * 0.45);
 			ctx.globalAlpha = 0.65 * hoverAmt;
 			ctx.font = `${Math.max(11, px - 2)}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-			ctx.fillText(itemSub[hoverStar], tx, y + px * 0.85);
+			ctx.fillText(itemSub[hoverStar], tx, ty + px * 0.85);
 			ctx.shadowBlur = 0;
 			ctx.globalAlpha = 1;
 		}

@@ -67,6 +67,10 @@ export interface Theme {
 	 * `wheel: 'custom'` every wheel turn goes to wheel(deltaY, x, y) and the engine does nothing else with it.
 	 */
 	drag?(dx: number, dy: number, f: Frame, fromKey?: boolean): void;
+	/** With `drag: true`: a press has begun on the picture, here. */
+	press?(x: number, y: number): void;
+	/** With `drag: true`: the press has been let go (called after the last of its movement). */
+	release?(): void;
 	wheel?(deltaY: number, x: number, y: number, f: Frame): void;
 	click?(x: number, y: number, f: Frame): void;
 	/**
@@ -124,7 +128,7 @@ export class ZenEngine {
 	/** Called every frame with the breath and the attractor (0 to 1 across the window). */
 	onFrame?: (breath: number, nx: number, ny: number, t: number, prevT: number) => void;
 	/** Called with the name under the pointer while paused (or null when there is none or the animation plays); hold: a tap, shown for a few seconds. */
-	onName?: (name: string | null, x: number, y: number, hold: boolean) => void;
+	onName?: (name: string | null, x: number, y: number, hold: boolean, touch?: boolean) => void;
 	private nameShown = false;
 	/** Called with the theme's readout line when it changes (null when there is none). */
 	onStatus?: (text: string | null) => void;
@@ -150,6 +154,7 @@ export class ZenEngine {
 	private bloomStart = 0;
 	private cooldownUntil = 0;
 	private clicks: { x: number; y: number }[] = [];
+	private released = false;
 	private drags: { dx: number; dy: number; key?: boolean }[] = [];
 	private rawX = 0;
 	private rawY = 0;
@@ -188,6 +193,7 @@ export class ZenEngine {
 			if (!(e.target as HTMLElement).closest('button, a, input, dialog, .zen-dock, header, footer')) {
 				if (this.theme.gestures?.drag) {
 					// wait to see whether this is a drag or a click
+					this.theme.press?.(e.clientX, e.clientY);
 					this.press = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
 				} else if (this.theme.gestures?.click === 'custom') this.clicks.push({ x: e.clientX, y: e.clientY });
 				else this.poke();
@@ -205,6 +211,7 @@ export class ZenEngine {
 			const p = this.press;
 			if (!p || e.pointerId !== p.id) return;
 			this.press = null;
+			this.released = true;
 			if (!p.moved && e.type === 'pointerup' && this.theme.gestures?.click === 'custom') this.clicks.push({ x: e.clientX, y: e.clientY });
 		};
 		window.addEventListener('pointerup', release);
@@ -228,7 +235,7 @@ export class ZenEngine {
 		const name = over ? null : this.theme.nameAt(e.clientX, e.clientY);
 		if (!name) return hide();
 		this.nameShown = true;
-		this.onName(name, e.clientX, e.clientY, hold);
+		this.onName(name, e.clientX, e.clientY, hold, e.pointerType === 'touch');
 	}
 
 	private letGo() {
@@ -410,6 +417,10 @@ export class ZenEngine {
 		};
 		// clicks that a theme has taken over
 		for (const d of this.drags.splice(0)) this.theme.drag?.(d.dx, d.dy, frame, d.key);
+		if (this.released) {
+			this.released = false;
+			this.theme.release?.();
+		}
 		for (const wh of this.wheels.splice(0)) this.theme.wheel?.(wh.dy, wh.x, wh.y, frame);
 		for (const c of this.clicks.splice(0)) this.theme.click?.(c.x, c.y, frame);
 		// the score places its notes; the picture answers each one, and the sound plays it

@@ -9,6 +9,14 @@
 import type { AboutContent } from './types';
 
 export const FIREWORKS_ABOUT: AboutContent = {
+	// Supreo's choice (26 Dec 2026). The sides are black sky added to reach the banner's shape.
+	banner: {
+		src: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/zen/about/fireworks-bursts.webp`,
+		alt: 'Three golden bursts of fireworks against a black night sky.',
+		width: 1140,
+		height: 475,
+		credit: { label: 'Photo © Rohit Sharma, via Pexels', url: 'https://www.pexels.com/photo/vibrant-fireworks-exploding-against-starry-night-29556501/' },
+	},
 	lede: 'A night of fireworks, one burst at a time. No two bursts are alike, but each copies a kind that real firework makers use. Pause it and point at a burst to learn its name.',
 	facts: [
 		{ value: '5 Nov', label: 'Bonfire Night in Britain' },
@@ -49,6 +57,7 @@ export const FIREWORKS_ABOUT: AboutContent = {
 		},
 	],
 	further: [
+		{ label: 'Vibrant fireworks exploding against starry night, Pexels (the photo at the top, © Rohit Sharma)', url: 'https://www.pexels.com/photo/vibrant-fireworks-exploding-against-starry-night-29556501/' },
 		{ label: 'Fireworks, on Wikipedia', url: 'https://en.wikipedia.org/wiki/Fireworks' },
 		{ label: 'The story behind Bonfire Night, from Royal Museums Greenwich', url: 'https://www.rmg.co.uk/stories/royal-history/gunpowder-plot-what-history-behind-bonfire-night' },
 		{ label: 'What minerals produce the colours in fireworks, from the US Geological Survey', url: 'https://www.usgs.gov/faqs/what-minerals-produce-colors-fireworks' },

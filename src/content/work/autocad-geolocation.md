@@ -198,7 +198,7 @@ A live map from a vendor comes with conditions, and I had to design for them. Us
 
 ## Where it stands today
 
-AutoCAD 2014 shipped about 90% of what I designed. The Set Location dialog follows my design. The part left out is the address on the Geolocation tab.
+AutoCAD 2014 shipped about 90% of what I designed. The Set Location dialog follows my design. The part left out is the address on the Geolocation tab. I continued to discuss the feature with users on the official AutoCAD forums, gathering their feedback and suggestions, which I then used to write the next set of user stories.
 
 The next release, AutoCAD 2015, added Capture Area (the GEOMAPIMAGE command). It embeds a static snapshot of the live map in the drawing, which made it possible to print the map and to view it offline.
 

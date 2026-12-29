@@ -1,4 +1,5 @@
 ---
+import '@fontsource/kalam/latin-400.css';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { Image } from 'astro:assets';
@@ -25,6 +26,14 @@ import howIWork from '../../assets/how-i-work.png';
 			/>
 		</div>
 		<div>
+			<!-- Season greeting: hides itself from 16 January 2027 on the visitor's own clock. Delete this block and its styles after that. -->
+			<div class="greeting" id="greeting">
+				<p class="greeting-title">Season’s greetings!</p>
+				<p class="greeting-line">Wishing you a wonderful 2027.</p>
+			</div>
+			<script is:inline>
+				if (new Date() >= new Date(2027, 0, 16)) document.getElementById('greeting').remove();
+			</script>
 			<p class="about-intro">
 					I’m a designer based in Bangalore, India with over two decades in UX and product design. I’ve worked on
 					enterprise software, <span class="nowrap">AI-assisted</span> tools and consumer products, and also led design teams without losing touch
@@ -111,3 +120,29 @@ import howIWork from '../../assets/how-i-work.png';
 		</div>
 	</div>
 </Base>
+
+<style>
+	.greeting {
+		margin-bottom: var(--space-6);
+	}
+	.greeting::after {
+		content: '';
+		display: block;
+		width: 3rem;
+		height: 3px;
+		margin-top: var(--space-4);
+		background: var(--accent);
+	}
+	.greeting-title {
+		margin: 0;
+		font-family: 'Kalam', cursive;
+		/* Kalam has no semi-bold: a thin outline thickens the regular weight. */
+		-webkit-text-stroke: 0.6px currentColor;
+		font-size: 2rem;
+		line-height: 1.3;
+	}
+	.greeting-line {
+		margin: 0;
+		color: var(--muted);
+	}
+</style>

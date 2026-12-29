@@ -29,12 +29,14 @@ export interface Soundtrack {
 	distant?: boolean;
 	/** With `distant`: the always-present bed is the faint hiss of a radio receiver, not the low rush of night air. */
 	hiss?: boolean;
+	/** With `distant`: the bed is an open-air wind, set by the picture's 'breeze' events (the kites). */
+	breeze?: boolean;
 }
 
 /** A sound made by the picture itself (a distant firework): what happened, where, and how long until it is heard. */
 export interface FxEvent {
 	/** launch: the mild thud of a shell leaving its mortar (heard, never drawn). The others are bursts of each kind. */
-	kind: 'radio' | 'tick' | 'ping' | 'ladi' | 'launch' | 'peony' | 'brocade' | 'kamuro' | 'farfalle' | 'strobe' | 'grand' | 'swish' | 'saucer' | 'scoot' | 'chime' | 'storm' | 'chirp' | 'laser' | 'clash';
+	kind: 'radio' | 'tick' | 'ping' | 'ladi' | 'launch' | 'peony' | 'brocade' | 'kamuro' | 'farfalle' | 'strobe' | 'grand' | 'swish' | 'saucer' | 'scoot' | 'chime' | 'storm' | 'chirp' | 'laser' | 'clash' | 'breeze' | 'flutter' | 'drag' | 'jingle' | 'snip' | 'plane';
 	pan: number; // -1 (left) to 1 (right)
 	size: number; // 0 (small) to 1 (large): bigger is deeper and longer
 	/** How loud this one is compared with a typical one of its kind (1 is typical): it follows the burst's real size, so a bigger burst bangs louder and a smaller one softer. */

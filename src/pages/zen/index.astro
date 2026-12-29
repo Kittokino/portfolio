@@ -19,10 +19,11 @@ import { url } from '../../lib/url';
 	<ZenAbout />
 	<div id="zen-teaser" class="zen-teaser" hidden>
 		{/* shown for any month still under construction (Supreo's pixel art, 3 Dec 2026); a still frame for visitors who ask for less motion */}
+		{/* no addresses until a month needs it, or the browser fetches the GIF on every visit (25 Dec 2026) */}
 		<picture>
-			<source media="(prefers-reduced-motion: reduce)" srcset={url('/zen/kitto-hammering-still.png')} />
+			<source media="(prefers-reduced-motion: reduce)" data-srcset={url('/zen/kitto-hammering-still.png')} />
 			<img
-				src={url('/zen/kitto-hammering.gif')}
+				data-src={url('/zen/kitto-hammering.gif')}
 				alt="A pixel-art figure with a beard swings a sledgehammer at a rock, sending off sparks."
 				width="443"
 				height="443"
@@ -89,7 +90,8 @@ import { url } from '../../lib/url';
 		});
 		document.body.appendChild(tip);
 		let tipTimer = 0;
-		engine.onName = (name, x, y, hold) => {
+		const FINGER_GAP = 28; // px from the touch to the label: clear of a fingertip, and no farther (the next kite may be close)
+		engine.onName = (name, x, y, hold, touch) => {
 			clearTimeout(tipTimer);
 			if (!name) {
 				tip.style.display = 'none';
@@ -97,10 +99,18 @@ import { url } from '../../lib/url';
 			}
 			tip.textContent = name;
 			tip.style.display = 'block';
+			// measured from the corner, so that a label near the right edge is not squeezed onto two lines
+			tip.style.left = tip.style.top = '0px';
 			const r = tip.getBoundingClientRect();
-			tip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, x + 14)) + 'px';
-			tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, y + 18)) + 'px';
-			if (hold) tipTimer = window.setTimeout(() => (tip.style.display = 'none'), 3000);
+			// a finger hides what is under it: centred just above the touch, or below it near the top of the screen
+			const above = !!touch;
+			const left = above ? x - r.width / 2 : x + 14;
+			let top = above ? y - r.height - FINGER_GAP : y + 18;
+			if (above && top < 8) top = y + FINGER_GAP;
+			tip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, left)) + 'px';
+			tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, top)) + 'px';
+			// a finger that slides a little after the tap must not leave the label up for good
+			if (hold || above) tipTimer = window.setTimeout(() => (tip.style.display = 'none'), 3000);
 		};
 		// the theme's technical readout (the Geminids: where the gaze points), small, in the top right corner below the header (2 Dec 2026).
 		// It is plain data for the eye, not announced to screen readers (it would change on every drag).
@@ -257,6 +267,11 @@ import { url } from '../../lib/url';
 			aboutTitle.textContent = '';
 			aboutTitle.append(fam.name, hiddenNote(' (about this animation)'));
 			aboutContent.textContent = '';
+			if (c.banner) {
+				const { credit, ...image } = c.banner;
+				Object.assign(make(aboutContent, 'img', '', 'zen-about__banner'), image);
+				make(aboutContent, 'p', '', 'zen-about__imgcredit').append(credit.url ? outLink(credit.url, credit.label) : credit.label);
+			}
 			for (const para of Array.isArray(c.lede) ? c.lede : [c.lede]) make(aboutContent, 'p', para, 'zen-about__lede');
 			if (c.facts?.length) {
 				const grid = make(aboutContent, 'div', '', 'zen-facts');
@@ -394,6 +409,11 @@ import { url } from '../../lib/url';
 		const applyMonthUi = () => {
 			const msg = pick.family.teaser;
 			teaserEl.hidden = !msg;
+			if (msg) {
+				// the still frame first, so that a visitor who asks for less motion never fetches the moving one
+				for (const el of teaserEl.querySelectorAll<HTMLElement>('[data-srcset]')) el.setAttribute('srcset', el.dataset.srcset!);
+				for (const el of teaserEl.querySelectorAll<HTMLImageElement>('img[data-src]')) el.src = el.dataset.src!;
+			}
 			$('zen-teaser-text').textContent = msg ?? '';
 			// the controls stay in place but are disabled
 			for (const id of ['zen-play', 'zen-colour', 'zen-sound']) ($(id) as HTMLButtonElement).disabled = !!msg;
